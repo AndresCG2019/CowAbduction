@@ -6,47 +6,29 @@
 #include"SFML\Graphics.hpp"
 #include"SFML\Window.hpp"
 #include"SFML\System.hpp"
+#include "Cow.h"
 
 using namespace sf;
 
-class Cow : public RectangleShape
+void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
+	std::vector<Cow>& cows)
 {
-public:
-	float initPosX = 0.f;
-	float initPosY = 0.f;
-	bool movingRight = true;
-
-	Cow(Vector2f sizeParam) 
+	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
-		this->setSize(sizeParam);
-	}
+		abducting = true;
+		beam.setPosition(player.getPosition().x, player.getPosition().y + 100.f);
 
-	void SetInitialPosition(float x, float y) 
-	{
-		this->initPosX = x;
-		this->initPosY = y;
-	}
-
-	void Roam() 
-	{
-		// en cada frame se checa si cada vaca esta a cierta distancia de su posicion inicial. si estan a menos de 100 de distancia
-		// hacia la derecha, entonces se moveran hacia la derecha. si no, se moveran hacia la izquierda hasta que lleguen a su posicion inicial
-		// logrando que tengan un movimiento de izquierda a derecha constante.
-
-		if (this->movingRight)
+		for (size_t i = 0; i < cows.size(); i++)
 		{
-			this->move(0.5f, 0.f);
-			if (this->getPosition().x >= this->initPosX + 100.f)
-				this->movingRight = false;
-		}
-		else
-		{
-			this->move(-0.5f, 0.f);
-			if (this->getPosition().x <= this->initPosX - 100.f)
-				this->movingRight = true;
+			if (beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
+				cows.erase(cows.begin() + i);
 		}
 	}
-};
+	else 
+	{
+		abducting = false;
+	}
+}
 
 void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt) 
 {
@@ -122,6 +104,9 @@ int main()
 	Texture cowTexture;
 	cowTexture.loadFromFile("Textures/cow.png");
 
+	Texture beamTexture;
+	beamTexture.loadFromFile("Textures/beam.png");
+
 	std::vector<Cow> cows;
 	
 	// Se generan vacas en puntos aleatorios del mapa
@@ -175,11 +160,16 @@ int main()
 	int toY = 0;
 
 	RectangleShape player(Vector2f(150.f, 150.f));
+	RectangleShape beam(Vector2f(150.f, 150.f));
+
+	bool abducting = false;
 
 	// se coloca al centro en el player para que este en el centro del view (el view se coloca en el centro de la pantalla tambien mas arriba)
 	// hecho para lograr que el view se mueva junto con el jugador
 	player.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
 	player.setTexture(&playerTexture);
+
+	beam.setTexture(&beamTexture);
 
 	while (window.isOpen())
 	{
@@ -195,9 +185,9 @@ int main()
 		//---UPDATE---
 		for ( int i = 0; i < cows.size(); i++ )
 			cows[i].Roam();
-		
 
 		handlePlayerCameraMovement(player, view, viewSpeed, dt);
+		handleAbduction(player, beam, abducting, cows);
 
 		//---RENDER---
 		window.clear();
@@ -244,6 +234,10 @@ int main()
 			window.draw(cow);
 
 		window.draw(player);
+		
+		if (abducting)
+			window.draw(beam);
+
 		window.setView(window.getDefaultView());
 		window.display();
 	}
