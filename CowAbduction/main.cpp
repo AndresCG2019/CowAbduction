@@ -26,6 +26,26 @@ public:
 		this->initPosX = x;
 		this->initPosY = y;
 	}
+
+	void Roam() 
+	{
+		// en cada frame se checa si cada vaca esta a cierta distancia de su posicion inicial. si estan a menos de 100 de distancia
+		// hacia la derecha, entonces se moveran hacia la derecha. si no, se moveran hacia la izquierda hasta que lleguen a su posicion inicial
+		// logrando que tengan un movimiento de izquierda a derecha constante.
+
+		if (this->movingRight)
+		{
+			this->move(0.5f, 0.f);
+			if (this->getPosition().x >= this->initPosX + 100.f)
+				this->movingRight = false;
+		}
+		else
+		{
+			this->move(-0.5f, 0.f);
+			if (this->getPosition().x <= this->initPosX - 100.f)
+				this->movingRight = true;
+		}
+	}
 };
 
 void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt) 
@@ -116,6 +136,9 @@ int main()
 		cow.setPosition(posX, posY);
 		cow.SetInitialPosition(posX, posY);
 
+		// se le da una direccion de movimiento aleatoria a cada vaca
+		cow.movingRight = getRandomInt(0,1) == 1 ? true : false;
+
 		cows.push_back(cow);
 	}
 
@@ -170,27 +193,9 @@ int main()
 		}
 
 		//---UPDATE---
-
 		for ( int i = 0; i < cows.size(); i++ )
-		{
-			// en cada frame se checa si cada vaca esta a cierta distancia de su posicion inicial. si estan a menos de 100 de distancia
-			// hacia la derecha, entonces se moveran hacia la derecha. si no, se moveran hacia la izquierda hasta que lleguen a su posicion inicial
-			// logrando que tengan un movimiento de izquierda a derecha constante
-
-			if (cows[i].movingRight)
-			{
-				cows[i].move(0.5f, 0.f);
-				if (cows[i].getPosition().x >= cows[i].initPosX + 100.f)
-					cows[i].movingRight = false;
-			}
-			else
-			{
-				cows[i].move(-0.5f, 0.f);
-				if (cows[i].getPosition().x <= cows[i].initPosX)
-					cows[i].movingRight = true;
-			}
-
-		}
+			cows[i].Roam();
+		
 
 		handlePlayerCameraMovement(player, view, viewSpeed, dt);
 
