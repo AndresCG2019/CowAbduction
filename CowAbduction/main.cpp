@@ -9,6 +9,25 @@
 
 using namespace sf;
 
+class Cow : public RectangleShape
+{
+public:
+	float initPosX = 0.f;
+	float initPosY = 0.f;
+	bool movingRight = true;
+
+	Cow(Vector2f sizeParam) 
+	{
+		this->setSize(sizeParam);
+	}
+
+	void SetInitialPosition(float x, float y) 
+	{
+		this->initPosX = x;
+		this->initPosY = y;
+	}
+};
+
 void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt) 
 {
 	if (Keyboard::isKeyPressed(Keyboard::A))
@@ -83,17 +102,19 @@ int main()
 	Texture cowTexture;
 	cowTexture.loadFromFile("Textures/cow.png");
 
-	std::vector<RectangleShape> cows;
-
+	std::vector<Cow> cows;
+	
+	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < 20; i++)
 	{
-		RectangleShape cow(Vector2f(75.f, 75.f));
+		Cow cow(Vector2f(75.f, 75.f));
 		cow.setTexture(&cowTexture);
 
 		float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
 		float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
 
 		cow.setPosition(posX, posY);
+		cow.SetInitialPosition(posX, posY);
 
 		cows.push_back(cow);
 	}
@@ -152,9 +173,23 @@ int main()
 
 		for ( int i = 0; i < cows.size(); i++ )
 		{
-			//SIGUE: HACER QUE LAS VACAS APAREZXCAN EN UN PUNTO RANDOM Y SE MUEVAN DE IZQUIERDA A DERECHA
-			// quiza aqui intentar algo para moverse una cantidad random en una direccion random (x o y)
-			//cows[i].move(0.5f, 0.f);
+			// en cada frame se checa si cada vaca esta a cierta distancia de su posicion inicial. si estan a menos de 100 de distancia
+			// hacia la derecha, entonces se moveran hacia la derecha. si no, se moveran hacia la izquierda hasta que lleguen a su posicion inicial
+			// logrando que tengan un movimiento de izquierda a derecha constante
+
+			if (cows[i].movingRight)
+			{
+				cows[i].move(0.5f, 0.f);
+				if (cows[i].getPosition().x >= cows[i].initPosX + 100.f)
+					cows[i].movingRight = false;
+			}
+			else
+			{
+				cows[i].move(-0.5f, 0.f);
+				if (cows[i].getPosition().x <= cows[i].initPosX)
+					cows[i].movingRight = true;
+			}
+
 		}
 
 		handlePlayerCameraMovement(player, view, viewSpeed, dt);
