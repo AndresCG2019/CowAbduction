@@ -1,6 +1,8 @@
 #include<iostream>
 #include<sstream>
 #include<vector>
+#include <cstdlib>
+#include <ctime>
 #include"SFML\Graphics.hpp"
 #include"SFML\Window.hpp"
 #include"SFML\System.hpp"
@@ -45,15 +47,29 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 	}
 }
 
-void drawTileMap() 
-{
 
+int getRandomInt(int rngMin, int rngMax)
+{
+	int range = rngMax - rngMin + 1;
+
+	// se usa rand de este modo (y no srand(time(0))) para evitar que llamadas subsecuentes en el mismo segundo
+	// den el mismo resultado
+	return rand() % range + rngMin;
 }
 
 int main()
 {
 	//---INITIALIZATION---
+	const int SCREEN_WIDTH = 1920;
+	const int SCREEN_HEIGHT = 1080;
+
+	// se define srand(time(0)) solo una vez al principio para evitar el problema de llamarlo
+	// cada vez que se genera un numero random y al hacer esto varias veces en un segundo obtener el mismo resultado siempre
+	srand(static_cast<unsigned>(time(0)));
+
 	float gridSizeF = 100.f;
+	const int mapSize = 30;
+
 	unsigned gridSizeU = static_cast<unsigned>(gridSizeF);
 	float dt = 0.f;
 	Clock dtClock;
@@ -67,10 +83,20 @@ int main()
 	Texture cowTexture;
 	cowTexture.loadFromFile("Textures/cow.png");
 
-	RectangleShape movingCow(Vector2f(100.f, 100.f));
-	movingCow.setTexture(&cowTexture);
-	Vector2f cowPosition(500.f, 500.f);
-	float rectSpeed = 50.f;
+	std::vector<RectangleShape> cows;
+
+	for (size_t i = 0; i < 20; i++)
+	{
+		RectangleShape cow(Vector2f(75.f, 75.f));
+		cow.setTexture(&cowTexture);
+
+		float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+		float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+
+		cow.setPosition(posX, posY);
+
+		cows.push_back(cow);
+	}
 
 	RenderWindow window(VideoMode(1920, 1080), "Cow Abduction");
 	window.setFramerateLimit(120);
@@ -79,8 +105,6 @@ int main()
 	view.setSize(1920.f, 1080.f);
 	view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
 	float viewSpeed = 500.f;
-
-	const int mapSize = 100;
 
 	std::vector<std::vector<RectangleShape>> tileMap;
 
@@ -106,7 +130,7 @@ int main()
 	int fromY = 0;
 	int toY = 0;
 
-	RectangleShape player(Vector2f(gridSizeF, gridSizeF));
+	RectangleShape player(Vector2f(150.f, 150.f));
 
 	// se coloca al centro en el player para que este en el centro del view (el view se coloca en el centro de la pantalla tambien mas arriba)
 	// hecho para lograr que el view se mueva junto con el jugador
@@ -126,14 +150,12 @@ int main()
 
 		//---UPDATE---
 
-		// Movimiento de izquierda a derecha de vaca
-		cowPosition.x += rectSpeed * dt;
-
-		// rebote simple
-		if (cowPosition.x > 800.f || cowPosition.x < 200.f)
-			rectSpeed = -rectSpeed;
-
-		movingCow.setPosition(cowPosition);
+		for ( int i = 0; i < cows.size(); i++ )
+		{
+			//SIGUE: HACER QUE LAS VACAS APAREZXCAN EN UN PUNTO RANDOM Y SE MUEVAN DE IZQUIERDA A DERECHA
+			// quiza aqui intentar algo para moverse una cantidad random en una direccion random (x o y)
+			//cows[i].move(0.5f, 0.f);
+		}
 
 		handlePlayerCameraMovement(player, view, viewSpeed, dt);
 
@@ -178,7 +200,9 @@ int main()
 			}
 		}
 
-		window.draw(movingCow);
+		for (RectangleShape cow : cows)
+			window.draw(cow);
+
 		window.draw(player);
 		window.setView(window.getDefaultView());
 		window.display();
