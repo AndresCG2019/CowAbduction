@@ -11,7 +11,7 @@
 using namespace sf;
 
 void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
-	std::vector<Cow>& cows)
+	std::vector<Cow>& cows, float dt )
 {
 	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
@@ -21,7 +21,12 @@ void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducti
 		for (size_t i = 0; i < cows.size(); i++)
 		{
 			if (beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
-				cows.erase(cows.begin() + i);
+			{
+				cows[i].abductionMeter += 10 * (dt * 12);
+				
+				if (cows[i].abductionMeter >= cows[i].abductionMeterMax)
+					cows.erase(cows.begin() + i);
+			}
 		}
 	}
 	else 
@@ -95,6 +100,9 @@ int main()
 	float dt = 0.f;
 	Clock dtClock;
 
+	Font font;
+	font.loadFromFile("Fonts/Raleway-Black.ttf");
+
 	Texture grassTexture;
 	grassTexture.loadFromFile("Textures/grass.png");
 
@@ -106,6 +114,11 @@ int main()
 
 	Texture beamTexture;
 	beamTexture.loadFromFile("Textures/beam.png");
+
+	Text abductionProgressText;
+	abductionProgressText.setFont(font);
+	abductionProgressText.setCharacterSize(22);
+	abductionProgressText.setFillColor(Color::White);
 
 	std::vector<Cow> cows;
 	
@@ -184,10 +197,10 @@ int main()
 
 		//---UPDATE---
 		for ( int i = 0; i < cows.size(); i++ )
-			cows[i].Roam();
+			cows[i].Roam(dt);
 
 		handlePlayerCameraMovement(player, view, viewSpeed, dt);
-		handleAbduction(player, beam, abducting, cows);
+		handleAbduction(player, beam, abducting, cows, dt);
 
 		//---RENDER---
 		window.clear();
@@ -230,8 +243,20 @@ int main()
 			}
 		}
 
-		for (RectangleShape cow : cows)
-			window.draw(cow);
+		for (int i = 0; i < cows.size(); i++)
+		{
+			window.draw(cows[i]);
+			
+			// nos aseguramos de solo mostrar la barra de abduccion cuando se esta abduciendo y solo de la vaca siendo abducida (en vez de todas)
+			if (abducting && beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
+			{
+				// muestra el progreso de la abduccion en porcentaje (valor actual / (valor maximo / 100))
+				abductionProgressText.setString(std::to_string(cows[i].abductionMeter / (cows[i].abductionMeterMax / 100)) + "%");
+				abductionProgressText.setPosition(cows[i].getPosition().x, cows[i].getPosition().y - abductionProgressText.getGlobalBounds().height);
+
+				window.draw(abductionProgressText);
+			}
+		}
 
 		window.draw(player);
 		

@@ -8,7 +8,9 @@ class Cow : public RectangleShape
 public:
 	float initPosX = 0.f;
 	float initPosY = 0.f;
+	
 	int abductionMeter = 0;
+	int abductionMeterMax = 200;
 
 	bool movingRight = true;
 
@@ -16,5 +18,5 @@ public:
 
 	void SetInitialPosition(float x, float y);
 
-	void Roam();
+	void Roam(float dt);
 };
