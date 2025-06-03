@@ -10,7 +10,7 @@ public:
 	float initPosY = 0.f;
 	
 	int abductionMeter = 0;
-	int abductionMeterMax = 200;
+	int abductionMeterMax = 100;
 
 	bool movingRight = true;
 

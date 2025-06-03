@@ -10,6 +10,15 @@
 
 using namespace sf;
 
+int getRandomInt(int rngMin, int rngMax)
+{
+	int range = rngMax - rngMin + 1;
+
+	// se usa rand de este modo (y no srand(time(0))) para evitar que llamadas subsecuentes en el mismo segundo
+	// den el mismo resultado
+	return rand() % range + rngMin;
+}
+
 void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
 	std::vector<Cow>& cows, float dt )
 {
@@ -73,21 +82,30 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 	}
 }
 
-
-int getRandomInt(int rngMin, int rngMax)
+void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows) 
 {
-	int range = rngMax - rngMin + 1;
+	Cow cow(Vector2f(75.f, 75.f));
+	cow.setTexture(&cowTexture);
 
-	// se usa rand de este modo (y no srand(time(0))) para evitar que llamadas subsecuentes en el mismo segundo
-	// den el mismo resultado
-	return rand() % range + rngMin;
+	float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+	float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+
+	cow.setPosition(posX, posY);
+	cow.SetInitialPosition(posX, posY);
+
+	// se le da una direccion de movimiento aleatoria a cada vaca
+	cow.movingRight = getRandomInt(0, 1) == 1 ? true : false;
+
+	cows.push_back(cow);
 }
+
 
 int main()
 {
 	//---INITIALIZATION---
 	const int SCREEN_WIDTH = 1920;
 	const int SCREEN_HEIGHT = 1080;
+	const int INITIAL_COWS = 20;
 
 	// se define srand(time(0)) solo una vez al principio para evitar el problema de llamarlo
 	// cada vez que se genera un numero random y al hacer esto varias veces en un segundo obtener el mismo resultado siempre
@@ -98,7 +116,10 @@ int main()
 
 	unsigned gridSizeU = static_cast<unsigned>(gridSizeF);
 	float dt = 0.f;
+	
 	Clock dtClock;
+	Clock respawningCowsCD;
+	Clock cowRespawnTimer;
 
 	Font font;
 	font.loadFromFile("Fonts/Raleway-Black.ttf");
@@ -120,24 +141,18 @@ int main()
 	abductionProgressText.setCharacterSize(22);
 	abductionProgressText.setFillColor(Color::White);
 
+	Text respawningcowsTxt;
+	respawningcowsTxt.setFont(font);
+	respawningcowsTxt.setCharacterSize(27);
+	respawningcowsTxt.setFillColor(Color::White);
+	respawningcowsTxt.setString("Estan viniendo mas vacas...");
+
 	std::vector<Cow> cows;
 	
 	// Se generan vacas en puntos aleatorios del mapa
-	for (size_t i = 0; i < 20; i++)
+	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
-		Cow cow(Vector2f(75.f, 75.f));
-		cow.setTexture(&cowTexture);
-
-		float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
-		float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
-
-		cow.setPosition(posX, posY);
-		cow.SetInitialPosition(posX, posY);
-
-		// se le da una direccion de movimiento aleatoria a cada vaca
-		cow.movingRight = getRandomInt(0,1) == 1 ? true : false;
-
-		cows.push_back(cow);
+		spawnCow(cowTexture, gridSizeF, mapSize, cows);
 	}
 
 	RenderWindow window(VideoMode(1920, 1080), "Cow Abduction");
@@ -176,6 +191,8 @@ int main()
 	RectangleShape beam(Vector2f(150.f, 150.f));
 
 	bool abducting = false;
+	bool respawningCows = false;
+	int respawnedCows = 0;
 
 	// se coloca al centro en el player para que este en el centro del view (el view se coloca en el centro de la pantalla tambien mas arriba)
 	// hecho para lograr que el view se mueva junto con el jugador
@@ -198,6 +215,35 @@ int main()
 		//---UPDATE---
 		for ( int i = 0; i < cows.size(); i++ )
 			cows[i].Roam(dt);
+
+		//RESPAWNEO DE VACAS
+
+		if (!respawningCows && respawningCowsCD.getElapsedTime().asSeconds() >= 15
+			&& cows.size() <= INITIAL_COWS - 5)
+		{
+			// se activa un flag de respawneo cuando quedan menos de x vacas
+			respawningCows = true;
+			cowRespawnTimer.restart();
+
+		}
+
+		// si el flag esta activo se respawnea una vaca cada 3 segundos hasta llegar a x cantidad de vacas respawneadas
+		if (respawningCows && cowRespawnTimer.getElapsedTime().asSeconds() >= 3) 
+		{
+			if (respawnedCows == 5)
+			{
+				respawnedCows = 0;
+				respawningCows = false;
+				respawningCowsCD.restart();
+			}
+			else 
+			{
+				spawnCow(cowTexture, gridSizeF, mapSize, cows);
+
+				respawnedCows++;
+				cowRespawnTimer.restart();
+			}
+		}
 
 		handlePlayerCameraMovement(player, view, viewSpeed, dt);
 		handleAbduction(player, beam, abducting, cows, dt);
@@ -264,6 +310,10 @@ int main()
 			window.draw(beam);
 
 		window.setView(window.getDefaultView());
+		
+		/*if(respawningCows)
+			window.draw(respawningcowsTxt);*/
+
 		window.display();
 	}
 	return 0;
