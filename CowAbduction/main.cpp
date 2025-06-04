@@ -7,6 +7,7 @@
 #include"SFML\Window.hpp"
 #include"SFML\System.hpp"
 #include "Cow.h"
+#include "Farmer.h"
 
 using namespace sf;
 
@@ -99,13 +100,31 @@ void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vec
 	cows.push_back(cow);
 }
 
+void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
+{
+	Farmer farmer(Vector2f(67.f, 67.f));
+	farmer.setTexture(&farmerTexture);
+
+	float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+	float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+
+	farmer.setPosition(posX, posY);
+	farmer.SetInitialPosition(posX, posY);
+
+	// se le da una direccion de movimiento aleatoria a cada vaca
+	farmer.movingRight = getRandomInt(0, 1) == 1 ? true : false;
+
+	farmers.push_back(farmer);
+}
 
 int main()
 {
 	//---INITIALIZATION---
 	const int SCREEN_WIDTH = 1920;
 	const int SCREEN_HEIGHT = 1080;
+	
 	const int INITIAL_COWS = 20;
+	const int INITIAL_FARMERS = 15;
 
 	// se define srand(time(0)) solo una vez al principio para evitar el problema de llamarlo
 	// cada vez que se genera un numero random y al hacer esto varias veces en un segundo obtener el mismo resultado siempre
@@ -133,6 +152,9 @@ int main()
 	Texture cowTexture;
 	cowTexture.loadFromFile("Textures/cow.png");
 
+	Texture farmerTexture;
+	farmerTexture.loadFromFile("Textures/farmer.png");
+
 	Texture beamTexture;
 	beamTexture.loadFromFile("Textures/beam.png");
 
@@ -148,11 +170,19 @@ int main()
 	respawningcowsTxt.setString("Estan viniendo mas vacas...");
 
 	std::vector<Cow> cows;
+	std::vector<Farmer> farmers;
+	std::vector<CircleShape> bullets;
 	
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
 		spawnCow(cowTexture, gridSizeF, mapSize, cows);
+	}
+
+	// Se generan granjeros en puntos aleatorios del mapa
+	for (size_t i = 0; i < INITIAL_FARMERS; i++)
+	{
+		spawnFarmer(farmerTexture, gridSizeF, mapSize, farmers);
 	}
 
 	RenderWindow window(VideoMode(1920, 1080), "Cow Abduction");
@@ -213,8 +243,16 @@ int main()
 		}
 
 		//---UPDATE---
+
+
+		handlePlayerCameraMovement(player, view, viewSpeed, dt);
+		handleAbduction(player, beam, abducting, cows, dt);
+
 		for ( int i = 0; i < cows.size(); i++ )
 			cows[i].Roam(dt);
+
+		for (int i = 0; i < farmers.size(); i++)
+			farmers[i].Roam(dt);
 
 		//RESPAWNEO DE VACAS
 
@@ -244,9 +282,6 @@ int main()
 				cowRespawnTimer.restart();
 			}
 		}
-
-		handlePlayerCameraMovement(player, view, viewSpeed, dt);
-		handleAbduction(player, beam, abducting, cows, dt);
 
 		//---RENDER---
 		window.clear();
@@ -289,6 +324,8 @@ int main()
 			}
 		}
 
+		// Render cows and farmers
+		
 		for (int i = 0; i < cows.size(); i++)
 		{
 			window.draw(cows[i]);
@@ -302,6 +339,11 @@ int main()
 
 				window.draw(abductionProgressText);
 			}
+		}
+
+		for (size_t i = 0; i < farmers.size(); i++)
+		{
+			window.draw(farmers[i]);
 		}
 
 		window.draw(player);
