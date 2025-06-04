@@ -1,15 +1,17 @@
 #include<iostream>
 #include<sstream>
 #include<vector>
-#include <cstdlib>
-#include <ctime>
+#include<cstdlib>
+#include<ctime>
 #include"SFML\Graphics.hpp"
 #include"SFML\Window.hpp"
 #include"SFML\System.hpp"
-#include "Cow.h"
-#include "Farmer.h"
+#include"Cow.h"
+#include"Farmer.h"
+#include"Projectile.h" 
 
 using namespace sf;
+
 
 int getRandomInt(int rngMin, int rngMax)
 {
@@ -110,6 +112,7 @@ void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, st
 
 	farmer.setPosition(posX, posY);
 	farmer.SetInitialPosition(posX, posY);
+	farmer.shootCoolDownSeconds = getRandomInt(1, 2);
 
 	// se le da una direccion de movimiento aleatoria a cada vaca
 	farmer.movingRight = getRandomInt(0, 1) == 1 ? true : false;
@@ -158,6 +161,12 @@ int main()
 	Texture beamTexture;
 	beamTexture.loadFromFile("Textures/beam.png");
 
+	Texture bulletDownTexture;
+	bulletDownTexture.loadFromFile("Textures/bullet_enemy_down.png");
+
+	Texture bulletUpTexture;
+	bulletUpTexture.loadFromFile("Textures/bullet_enemy_up.png");
+
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(22);
@@ -171,7 +180,7 @@ int main()
 
 	std::vector<Cow> cows;
 	std::vector<Farmer> farmers;
-	std::vector<CircleShape> bullets;
+	std::vector<Projectile> projectiles;
 	
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
@@ -220,6 +229,8 @@ int main()
 	RectangleShape player(Vector2f(150.f, 150.f));
 	RectangleShape beam(Vector2f(150.f, 150.f));
 
+	Projectile projectile(Vector2f(14.f, 14.f));
+
 	bool abducting = false;
 	bool respawningCows = false;
 	int respawnedCows = 0;
@@ -243,8 +254,6 @@ int main()
 		}
 
 		//---UPDATE---
-
-
 		handlePlayerCameraMovement(player, view, viewSpeed, dt);
 		handleAbduction(player, beam, abducting, cows, dt);
 
@@ -252,7 +261,43 @@ int main()
 			cows[i].Roam(dt);
 
 		for (int i = 0; i < farmers.size(); i++)
+		{
 			farmers[i].Roam(dt);
+
+			Vector2f farmerCenter = Vector2f(farmers[i].getPosition().x, 
+				farmers[i].getPosition().y + (farmers[i].getGlobalBounds().height / 2));
+
+			Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
+			
+
+			if (farmers[i].shootTimer.getElapsedTime().asSeconds() > farmers[i].shootCoolDownSeconds)
+			{
+				projectile.setPosition(farmerCenter);
+
+				// se cambia la textura de la bala dependiendo si el jugador esta arriba o abajo del granjero
+				projectile.setTexture(playerCenter.y <= farmerCenter.y ? &bulletUpTexture : &bulletDownTexture);
+
+				// Dirección hacia el jugador en el eje Y (disparan hacia arriba o abajo dependiendo de la posicion del jugador)
+				projectile.direction = (playerCenter.y <= farmerCenter.y) ? sf::Vector2f(0.f, -1.f) : sf::Vector2f(0.f, 1.f);
+
+				projectiles.push_back(projectile);
+
+				farmers[i].shootTimer.restart();
+			}
+
+			for (size_t i = 0; i < projectiles.size(); i++)
+			{	
+				projectiles[i].move(projectiles[i].direction * dt * 60.f);
+
+				// los proyectiles se borran cuando salen de la pantalla
+				if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (gridSizeF * mapSize) - gridSizeF)
+				{
+					projectiles.erase(projectiles.begin() + i);
+				}
+			}
+
+			// SIGUE: COLISION (QUE LOS ATAQUES QUITEN VIDA)
+		}
 
 		//RESPAWNEO DE VACAS
 
@@ -344,6 +389,11 @@ int main()
 		for (size_t i = 0; i < farmers.size(); i++)
 		{
 			window.draw(farmers[i]);
+		}
+
+		for (size_t i = 0; i < projectiles.size(); i++)
+		{
+			window.draw(projectiles[i]);
 		}
 
 		window.draw(player);

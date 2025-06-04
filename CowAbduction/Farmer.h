@@ -8,9 +8,9 @@ class Farmer : public RectangleShape
 public:
 	float initPosX = 0.f;
 	float initPosY = 0.f;
+	int shootCoolDownSeconds = 1;
 
-	int abductionMeter = 0;
-	int abductionMeterMax = 100;
+	Clock shootTimer;
 
 	bool movingRight = true;
 
