@@ -25,6 +25,8 @@ int getRandomInt(int rngMin, int rngMax)
 void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
 	std::vector<Cow>& cows, float dt)
 {
+	// a archivo utils pero muy aparte de esto haz clase player con su field de hp
+
 	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
 		abducting = true;
@@ -49,6 +51,8 @@ void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducti
 
 void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt)
 {
+	// a archivo utils
+
 	if (Keyboard::isKeyPressed(Keyboard::A))
 	{
 		player.move(-viewSpeed * dt, 0.f);
@@ -87,6 +91,8 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 
 void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
 {
+	// a archivo utils
+
 	Cow cow(Vector2f(75.f, 75.f));
 	cow.setTexture(&cowTexture);
 
@@ -104,6 +110,8 @@ void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vec
 
 void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
 {
+	// a archivo utils
+
 	Farmer farmer(Vector2f(67.f, 67.f));
 	farmer.setTexture(&farmerTexture);
 
@@ -114,7 +122,7 @@ void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, st
 	farmer.SetInitialPosition(posX, posY);
 	farmer.shootCoolDownSeconds = getRandomInt(1, 2);
 
-	// se le da una direccion de movimiento aleatoria a cada vaca
+	// se le da una direccion de movimiento aleatoria a cada farmer
 	farmer.movingRight = getRandomInt(0, 1) == 1 ? true : false;
 
 	farmers.push_back(farmer);
@@ -279,7 +287,8 @@ int main()
 
 				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
 
-
+				// a la clase de farmer como Shoot probablemente se mande a llamar Roam
+				
 				if (farmers[i].shootTimer.getElapsedTime().asSeconds() > farmers[i].shootCoolDownSeconds)
 				{
 					projectile.setPosition(farmerCenter);
@@ -295,6 +304,8 @@ int main()
 					farmers[i].shootTimer.restart();
 				}
 
+				// A archivo utils update projectiles
+
 				for (size_t i = 0; i < projectiles.size(); i++)
 				{
 					projectiles[i].move(projectiles[i].direction * dt * 60.f);
@@ -306,7 +317,7 @@ int main()
 					}
 				}
 
-				// Colision de proyectiles del enemigo con el jugador
+				// Colision de proyectiles del enemigo con el jugador (A archivo utils handleEnemyPlayerCollision)
 				for (size_t i = 0; i < projectiles.size(); i++)
 				{
 					if (projectiles[i].getGlobalBounds().intersects(player.getGlobalBounds()))
