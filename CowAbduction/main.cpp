@@ -9,124 +9,10 @@
 #include"Cow.h"
 #include"Farmer.h"
 #include"Projectile.h" 
+#include"Player.h" 
+#include"Utils.h"
 
 using namespace sf;
-
-
-int getRandomInt(int rngMin, int rngMax)
-{
-	int range = rngMax - rngMin + 1;
-
-	// se usa rand de este modo (y no srand(time(0))) para evitar que llamadas subsecuentes en el mismo segundo
-	// den el mismo resultado
-	return rand() % range + rngMin;
-}
-
-void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
-	std::vector<Cow>& cows, float dt)
-{
-	// a archivo utils pero muy aparte de esto haz clase player con su field de hp
-
-	if (Keyboard::isKeyPressed(Keyboard::Space))
-	{
-		abducting = true;
-		beam.setPosition(player.getPosition().x, player.getPosition().y + 100.f);
-
-		for (size_t i = 0; i < cows.size(); i++)
-		{
-			if (beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
-			{
-				cows[i].abductionMeter += 10 * (dt * 12);
-
-				if (cows[i].abductionMeter >= cows[i].abductionMeterMax)
-					cows.erase(cows.begin() + i);
-			}
-		}
-	}
-	else
-	{
-		abducting = false;
-	}
-}
-
-void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt)
-{
-	// a archivo utils
-
-	if (Keyboard::isKeyPressed(Keyboard::A))
-	{
-		player.move(-viewSpeed * dt, 0.f);
-	}
-	else if (Keyboard::isKeyPressed(Keyboard::D))
-	{
-		player.move(viewSpeed * dt, 0.f);
-	}
-	if (Keyboard::isKeyPressed(Keyboard::W))
-	{
-		player.move(0.f, -viewSpeed * dt);
-	}
-	else if (Keyboard::isKeyPressed(Keyboard::S))
-	{
-		player.move(0.f, viewSpeed * dt);
-	}
-
-	// Mover view (camara) cuando el jugador se acerca a los bordes
-	if (player.getPosition().x > view.getCenter().x)
-	{
-		view.move(viewSpeed * dt, 0.f);
-	}
-	else if (player.getPosition().x < view.getCenter().x)
-	{
-		view.move(-viewSpeed * dt, 0.f);
-	}
-	if (player.getPosition().y > view.getCenter().y)
-	{
-		view.move(0.f, viewSpeed * dt);
-	}
-	else if (player.getPosition().y < view.getCenter().y)
-	{
-		view.move(0.f, -viewSpeed * dt);
-	}
-}
-
-void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
-{
-	// a archivo utils
-
-	Cow cow(Vector2f(75.f, 75.f));
-	cow.setTexture(&cowTexture);
-
-	float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
-	float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
-
-	cow.setPosition(posX, posY);
-	cow.SetInitialPosition(posX, posY);
-
-	// se le da una direccion de movimiento aleatoria a cada vaca
-	cow.movingRight = getRandomInt(0, 1) == 1 ? true : false;
-
-	cows.push_back(cow);
-}
-
-void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
-{
-	// a archivo utils
-
-	Farmer farmer(Vector2f(67.f, 67.f));
-	farmer.setTexture(&farmerTexture);
-
-	float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
-	float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
-
-	farmer.setPosition(posX, posY);
-	farmer.SetInitialPosition(posX, posY);
-	farmer.shootCoolDownSeconds = getRandomInt(1, 2);
-
-	// se le da una direccion de movimiento aleatoria a cada farmer
-	farmer.movingRight = getRandomInt(0, 1) == 1 ? true : false;
-
-	farmers.push_back(farmer);
-}
 
 int main()
 {
@@ -235,16 +121,12 @@ int main()
 	int fromY = 0;
 	int toY = 0;
 
-	RectangleShape player(Vector2f(150.f, 150.f));
+	Player player(Vector2f(150.f, 150.f));
 	RectangleShape beam(Vector2f(150.f, 150.f));
-
-	Projectile projectile(Vector2f(14.f, 14.f));
-
-	int hp = 10;
 
 	RectangleShape hpBar;
 	hpBar.setFillColor(Color::Red);
-	hpBar.setSize(Vector2f((float)hp * 20.f, 20.f));
+	hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 	hpBar.setPosition(200.f, 10.f);
 
 	bool abducting = false;
@@ -270,7 +152,7 @@ int main()
 		}
 
 		//---UPDATE---
-		if (hp > 0)
+		if (player.hp > 0)
 		{
 			handlePlayerCameraMovement(player, view, viewSpeed, dt);
 			handleAbduction(player, beam, abducting, cows, dt);
@@ -280,54 +162,14 @@ int main()
 
 			for (int i = 0; i < farmers.size(); i++)
 			{
-				farmers[i].Roam(dt);
-
-				Vector2f farmerCenter = Vector2f(farmers[i].getPosition().x,
-					farmers[i].getPosition().y + (farmers[i].getGlobalBounds().height / 2));
-
 				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
 
-				// a la clase de farmer como Shoot probablemente se mande a llamar Roam
+				farmers[i].Roam(dt);
+				farmers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
 				
-				if (farmers[i].shootTimer.getElapsedTime().asSeconds() > farmers[i].shootCoolDownSeconds)
-				{
-					projectile.setPosition(farmerCenter);
+				handleEnemyProjectiles(dt, projectiles, gridSizeF, mapSize, player);
 
-					// se cambia la textura de la bala dependiendo si el jugador esta arriba o abajo del granjero
-					projectile.setTexture(playerCenter.y <= farmerCenter.y ? &bulletUpTexture : &bulletDownTexture);
-
-					// Dirección hacia el jugador en el eje Y (disparan hacia arriba o abajo dependiendo de la posicion del jugador)
-					projectile.direction = (playerCenter.y <= farmerCenter.y) ? sf::Vector2f(0.f, -1.f) : sf::Vector2f(0.f, 1.f);
-
-					projectiles.push_back(projectile);
-
-					farmers[i].shootTimer.restart();
-				}
-
-				// A archivo utils update projectiles
-
-				for (size_t i = 0; i < projectiles.size(); i++)
-				{
-					projectiles[i].move(projectiles[i].direction * dt * 60.f);
-
-					// los proyectiles se borran cuando salen de la pantalla
-					if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (gridSizeF * mapSize) - gridSizeF)
-					{
-						projectiles.erase(projectiles.begin() + i);
-					}
-				}
-
-				// Colision de proyectiles del enemigo con el jugador (A archivo utils handleEnemyPlayerCollision)
-				for (size_t i = 0; i < projectiles.size(); i++)
-				{
-					if (projectiles[i].getGlobalBounds().intersects(player.getGlobalBounds()))
-					{
-						projectiles.erase(projectiles.begin() + i);
-						hp--;
-					}
-				}
-
-				hpBar.setSize(Vector2f((float)hp * 20.f, 20.f));
+				hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 			}
 
 			//RESPAWNEO DE VACAS
@@ -437,7 +279,7 @@ int main()
 
 		window.draw(hpBar);
 
-		if (hp <= 0)
+		if (player.hp <= 0)
 		{
 			window.draw(gameOverText);
 		}

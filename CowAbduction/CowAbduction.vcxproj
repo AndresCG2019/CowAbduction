@@ -137,12 +137,14 @@
     <ClCompile Include="Cow.cpp" />
     <ClCompile Include="Farmer.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Player.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="Utils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Cow.h" />
     <ClInclude Include="Farmer.h" />
+    <ClInclude Include="Player.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="Utils.h" />
   </ItemGroup>
