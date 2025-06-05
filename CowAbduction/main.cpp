@@ -23,7 +23,7 @@ int getRandomInt(int rngMin, int rngMax)
 }
 
 void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
-	std::vector<Cow>& cows, float dt )
+	std::vector<Cow>& cows, float dt)
 {
 	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
@@ -35,19 +35,19 @@ void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducti
 			if (beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
 			{
 				cows[i].abductionMeter += 10 * (dt * 12);
-				
+
 				if (cows[i].abductionMeter >= cows[i].abductionMeterMax)
 					cows.erase(cows.begin() + i);
 			}
 		}
 	}
-	else 
+	else
 	{
 		abducting = false;
 	}
 }
 
-void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt) 
+void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt)
 {
 	if (Keyboard::isKeyPressed(Keyboard::A))
 	{
@@ -85,7 +85,7 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 	}
 }
 
-void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows) 
+void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
 {
 	Cow cow(Vector2f(75.f, 75.f));
 	cow.setTexture(&cowTexture);
@@ -125,7 +125,7 @@ int main()
 	//---INITIALIZATION---
 	const int SCREEN_WIDTH = 1920;
 	const int SCREEN_HEIGHT = 1080;
-	
+
 	const int INITIAL_COWS = 20;
 	const int INITIAL_FARMERS = 15;
 
@@ -138,7 +138,10 @@ int main()
 
 	unsigned gridSizeU = static_cast<unsigned>(gridSizeF);
 	float dt = 0.f;
-	
+
+	RenderWindow window(VideoMode(1920, 1080), "Cow Abduction");
+	window.setFramerateLimit(120);
+
 	Clock dtClock;
 	Clock respawningCowsCD;
 	Clock cowRespawnTimer;
@@ -169,19 +172,20 @@ int main()
 
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
-	abductionProgressText.setCharacterSize(22);
+	abductionProgressText.setCharacterSize(30);
 	abductionProgressText.setFillColor(Color::White);
 
-	Text respawningcowsTxt;
-	respawningcowsTxt.setFont(font);
-	respawningcowsTxt.setCharacterSize(27);
-	respawningcowsTxt.setFillColor(Color::White);
-	respawningcowsTxt.setString("Estan viniendo mas vacas...");
+	Text gameOverText;
+	gameOverText.setFont(font);
+	gameOverText.setCharacterSize(50);
+	gameOverText.setFillColor(Color::White);
+	gameOverText.setString("GAME OVER");
+	gameOverText.setPosition(100.f, window.getSize().y / 2);
 
 	std::vector<Cow> cows;
 	std::vector<Farmer> farmers;
 	std::vector<Projectile> projectiles;
-	
+
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
@@ -193,9 +197,6 @@ int main()
 	{
 		spawnFarmer(farmerTexture, gridSizeF, mapSize, farmers);
 	}
-
-	RenderWindow window(VideoMode(1920, 1080), "Cow Abduction");
-	window.setFramerateLimit(120);
 
 	View view;
 	view.setSize(1920.f, 1080.f);
@@ -231,6 +232,13 @@ int main()
 
 	Projectile projectile(Vector2f(14.f, 14.f));
 
+	int hp = 10;
+
+	RectangleShape hpBar;
+	hpBar.setFillColor(Color::Red);
+	hpBar.setSize(Vector2f((float)hp * 20.f, 20.f));
+	hpBar.setPosition(200.f, 10.f);
+
 	bool abducting = false;
 	bool respawningCows = false;
 	int respawnedCows = 0;
@@ -254,77 +262,90 @@ int main()
 		}
 
 		//---UPDATE---
-		handlePlayerCameraMovement(player, view, viewSpeed, dt);
-		handleAbduction(player, beam, abducting, cows, dt);
-
-		for ( int i = 0; i < cows.size(); i++ )
-			cows[i].Roam(dt);
-
-		for (int i = 0; i < farmers.size(); i++)
+		if (hp > 0)
 		{
-			farmers[i].Roam(dt);
+			handlePlayerCameraMovement(player, view, viewSpeed, dt);
+			handleAbduction(player, beam, abducting, cows, dt);
 
-			Vector2f farmerCenter = Vector2f(farmers[i].getPosition().x, 
-				farmers[i].getPosition().y + (farmers[i].getGlobalBounds().height / 2));
+			for (int i = 0; i < cows.size(); i++)
+				cows[i].Roam(dt);
 
-			Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
-			
-
-			if (farmers[i].shootTimer.getElapsedTime().asSeconds() > farmers[i].shootCoolDownSeconds)
+			for (int i = 0; i < farmers.size(); i++)
 			{
-				projectile.setPosition(farmerCenter);
+				farmers[i].Roam(dt);
 
-				// se cambia la textura de la bala dependiendo si el jugador esta arriba o abajo del granjero
-				projectile.setTexture(playerCenter.y <= farmerCenter.y ? &bulletUpTexture : &bulletDownTexture);
+				Vector2f farmerCenter = Vector2f(farmers[i].getPosition().x,
+					farmers[i].getPosition().y + (farmers[i].getGlobalBounds().height / 2));
 
-				// Dirección hacia el jugador en el eje Y (disparan hacia arriba o abajo dependiendo de la posicion del jugador)
-				projectile.direction = (playerCenter.y <= farmerCenter.y) ? sf::Vector2f(0.f, -1.f) : sf::Vector2f(0.f, 1.f);
+				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
 
-				projectiles.push_back(projectile);
 
-				farmers[i].shootTimer.restart();
-			}
-
-			for (size_t i = 0; i < projectiles.size(); i++)
-			{	
-				projectiles[i].move(projectiles[i].direction * dt * 60.f);
-
-				// los proyectiles se borran cuando salen de la pantalla
-				if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (gridSizeF * mapSize) - gridSizeF)
+				if (farmers[i].shootTimer.getElapsedTime().asSeconds() > farmers[i].shootCoolDownSeconds)
 				{
-					projectiles.erase(projectiles.begin() + i);
+					projectile.setPosition(farmerCenter);
+
+					// se cambia la textura de la bala dependiendo si el jugador esta arriba o abajo del granjero
+					projectile.setTexture(playerCenter.y <= farmerCenter.y ? &bulletUpTexture : &bulletDownTexture);
+
+					// Dirección hacia el jugador en el eje Y (disparan hacia arriba o abajo dependiendo de la posicion del jugador)
+					projectile.direction = (playerCenter.y <= farmerCenter.y) ? sf::Vector2f(0.f, -1.f) : sf::Vector2f(0.f, 1.f);
+
+					projectiles.push_back(projectile);
+
+					farmers[i].shootTimer.restart();
 				}
+
+				for (size_t i = 0; i < projectiles.size(); i++)
+				{
+					projectiles[i].move(projectiles[i].direction * dt * 60.f);
+
+					// los proyectiles se borran cuando salen de la pantalla
+					if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (gridSizeF * mapSize) - gridSizeF)
+					{
+						projectiles.erase(projectiles.begin() + i);
+					}
+				}
+
+				// Colision de proyectiles del enemigo con el jugador
+				for (size_t i = 0; i < projectiles.size(); i++)
+				{
+					if (projectiles[i].getGlobalBounds().intersects(player.getGlobalBounds()))
+					{
+						projectiles.erase(projectiles.begin() + i);
+						hp--;
+					}
+				}
+
+				hpBar.setSize(Vector2f((float)hp * 20.f, 20.f));
 			}
 
-			// SIGUE: COLISION (QUE LOS ATAQUES QUITEN VIDA)
-		}
+			//RESPAWNEO DE VACAS
 
-		//RESPAWNEO DE VACAS
-
-		if (!respawningCows && respawningCowsCD.getElapsedTime().asSeconds() >= 15
-			&& cows.size() <= INITIAL_COWS - 5)
-		{
-			// se activa un flag de respawneo cuando quedan menos de x vacas
-			respawningCows = true;
-			cowRespawnTimer.restart();
-
-		}
-
-		// si el flag esta activo se respawnea una vaca cada 3 segundos hasta llegar a x cantidad de vacas respawneadas
-		if (respawningCows && cowRespawnTimer.getElapsedTime().asSeconds() >= 3) 
-		{
-			if (respawnedCows == 5)
+			if (!respawningCows && respawningCowsCD.getElapsedTime().asSeconds() >= 15
+				&& cows.size() <= INITIAL_COWS - 5)
 			{
-				respawnedCows = 0;
-				respawningCows = false;
-				respawningCowsCD.restart();
-			}
-			else 
-			{
-				spawnCow(cowTexture, gridSizeF, mapSize, cows);
-
-				respawnedCows++;
+				// se activa un flag de respawneo cuando quedan menos de x vacas
+				respawningCows = true;
 				cowRespawnTimer.restart();
+
+			}
+
+			// si el flag esta activo se respawnea una vaca cada 3 segundos hasta llegar a x cantidad de vacas respawneadas
+			if (respawningCows && cowRespawnTimer.getElapsedTime().asSeconds() >= 3)
+			{
+				if (respawnedCows == 5)
+				{
+					respawnedCows = 0;
+					respawningCows = false;
+					respawningCowsCD.restart();
+				}
+				else
+				{
+					spawnCow(cowTexture, gridSizeF, mapSize, cows);
+
+					respawnedCows++;
+					cowRespawnTimer.restart();
+				}
 			}
 		}
 
@@ -370,11 +391,11 @@ int main()
 		}
 
 		// Render cows and farmers
-		
+
 		for (int i = 0; i < cows.size(); i++)
 		{
 			window.draw(cows[i]);
-			
+
 			// nos aseguramos de solo mostrar la barra de abduccion cuando se esta abduciendo y solo de la vaca siendo abducida (en vez de todas)
 			if (abducting && beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
 			{
@@ -397,14 +418,18 @@ int main()
 		}
 
 		window.draw(player);
-		
+
 		if (abducting)
 			window.draw(beam);
 
 		window.setView(window.getDefaultView());
-		
-		/*if(respawningCows)
-			window.draw(respawningcowsTxt);*/
+
+		window.draw(hpBar);
+
+		if (hp <= 0)
+		{
+			window.draw(gameOverText);
+		}
 
 		window.display();
 	}
