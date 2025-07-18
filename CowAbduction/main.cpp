@@ -64,6 +64,9 @@ int main()
 	Texture bulletUpTexture;
 	bulletUpTexture.loadFromFile("Textures/bullet_enemy_up.png");
 
+	Texture playerProjectileTexture;
+	playerProjectileTexture.loadFromFile("Textures/bullet_player.png");
+
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(30);
@@ -79,6 +82,7 @@ int main()
 	std::vector<Cow> cows;
 	std::vector<Farmer> farmers;
 	std::vector<Projectile> projectiles;
+	std::vector<Projectile> playerProjectiles;
 
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
@@ -101,7 +105,7 @@ int main()
 
 	tileMap.resize(mapSize, std::vector<RectangleShape>());
 
-	// en este ciclo se llena el dato (mas no se dibujan) los tiles que llenaran la pantalla
+	// en este ciclo se llena el dato (mas no se dibujan) de los tiles que llenaran la pantalla
 	for (int x = 0; x < mapSize; x++)
 	{
 		tileMap[x].resize(mapSize, RectangleShape());
@@ -123,6 +127,7 @@ int main()
 
 	Player player(Vector2f(150.f, 150.f));
 	RectangleShape beam(Vector2f(150.f, 150.f));
+	Projectile playerProjectile(Vector2f(150.f, 150.f));
 
 	RectangleShape hpBar;
 	hpBar.setFillColor(Color::Red);
@@ -156,6 +161,8 @@ int main()
 		{
 			handlePlayerCameraMovement(player, view, viewSpeed, dt);
 			handleAbduction(player, beam, abducting, cows, dt);
+			handlePlayerAtack(player, playerProjectiles, playerProjectileTexture, dt);
+			// TODO: HandlePlayerProyectiles (manejara las colisiones entre los proyectiles del jugador y los farmers)
 
 			for (int i = 0; i < cows.size(); i++)
 				cows[i].Roam(dt);
@@ -167,6 +174,7 @@ int main()
 				farmers[i].Roam(dt);
 				farmers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
 				
+				// PODRE SACARLO DE ESTE LOOP Y PONERLO ARRIBA AL NIVEL DE HANDLE ABDUCTION?
 				handleEnemyProjectiles(dt, projectiles, gridSizeF, mapSize, player);
 
 				hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
@@ -268,6 +276,11 @@ int main()
 		for (size_t i = 0; i < projectiles.size(); i++)
 		{
 			window.draw(projectiles[i]);
+		}
+
+		for (size_t i = 0; i < playerProjectiles.size(); i++)
+		{
+			window.draw(playerProjectiles[i]);
 		}
 
 		window.draw(player);

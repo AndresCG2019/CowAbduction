@@ -18,8 +18,6 @@ void Farmer::Shoot(Vector2f& playerCenter, Texture& bulletUpTex, Texture& bullet
 	Vector2f farmerCenter = Vector2f(this->getPosition().x,
 		this->getPosition().y + (this->getGlobalBounds().height / 2));
 
-	// a la clase de farmer como Shoot probablemente se mande a llamar Roam
-
 	if (this->shootTimer.getElapsedTime().asSeconds() > this->shootCoolDownSeconds)
 	{
 		Projectile projectile(Vector2f(14.f, 14.f));

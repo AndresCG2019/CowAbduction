@@ -14,6 +14,8 @@ int getRandomInt(int rngMin, int rngMax);
 void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
 	std::vector<Cow>& cows, float dt);
 
+void handlePlayerAtack(RectangleShape& player, std::vector<Projectile>& playerProjectiles, Texture& projTexture, float dt);
+
 void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt);
 
 void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows);
