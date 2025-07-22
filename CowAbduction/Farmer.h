@@ -9,8 +9,10 @@ class Farmer : public RectangleShape
 public:
 	float initPosX = 0.f;
 	float initPosY = 0.f;
+	
 	int shootCoolDownSeconds = 1;
-	int hp = 10;
+	int maxHp = 2;
+	int hp = maxHp;
 
 	Clock shootTimer;
 

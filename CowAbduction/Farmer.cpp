@@ -4,6 +4,9 @@
 
 Farmer::Farmer(Vector2f sizeParam)
 {
+	Font font;
+	font.loadFromFile("Fonts/Raleway-Black.ttf");
+	
 	this->setSize(sizeParam);
 }
 

@@ -125,6 +125,12 @@ int main()
 	int fromY = 0;
 	int toY = 0;
 
+	RectangleShape atackIcon;
+	atackIcon.setFillColor(Color(123, 119, 121, 150));
+	atackIcon.setTexture(&playerProjectileTexture);
+	atackIcon.setPosition(1700.f, 900.f);
+	atackIcon.setSize(Vector2f(80.f, 80.f));
+
 	Player player(Vector2f(150.f, 150.f));
 	RectangleShape beam(Vector2f(150.f, 150.f));
 	Projectile playerProjectile(Vector2f(150.f, 150.f));
@@ -133,6 +139,11 @@ int main()
 	hpBar.setFillColor(Color::Red);
 	hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 	hpBar.setPosition(200.f, 10.f);
+
+	RectangleShape atackBar;
+	atackBar.setFillColor(Color::Blue);
+	atackBar.setSize(Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 20.f, 20.f));
+	atackBar.setPosition(1640.f, 875.f);
 
 	bool abducting = false;
 	bool respawningCows = false;
@@ -161,8 +172,23 @@ int main()
 		{
 			handlePlayerCameraMovement(player, view, viewSpeed, dt);
 			handleAbduction(player, beam, abducting, cows, dt);
+
 			handlePlayerAtack(player, playerProjectiles, playerProjectileTexture, dt);
-			// TODO: HandlePlayerProyectiles (manejara las colisiones entre los proyectiles del jugador y los farmers)
+
+			atackBar.setSize(player.shootTimer.getElapsedTime().asSeconds() < 1 ? Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 200.f, 20.f)
+				: Vector2f(200.f, 20.f));
+
+			if (player.shootTimer.getElapsedTime().asSeconds() < 1)
+			{
+				atackIcon.setFillColor(Color(123, 119, 121, 150));
+			}
+			else
+			{
+				atackIcon.setFillColor(Color::White);
+			}
+
+			handleEnemyProjectiles(dt, projectiles, gridSizeF, mapSize, player);
+			handlePlayerProjectiles(dt, playerProjectiles, gridSizeF, mapSize, farmers);
 
 			for (int i = 0; i < cows.size(); i++)
 				cows[i].Roam(dt);
@@ -173,9 +199,6 @@ int main()
 
 				farmers[i].Roam(dt);
 				farmers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
-				
-				// PODRE SACARLO DE ESTE LOOP Y PONERLO ARRIBA AL NIVEL DE HANDLE ABDUCTION?
-				handleEnemyProjectiles(dt, projectiles, gridSizeF, mapSize, player);
 
 				hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 			}
@@ -271,6 +294,20 @@ int main()
 		for (size_t i = 0; i < farmers.size(); i++)
 		{
 			window.draw(farmers[i]);
+
+			if (farmers[i].hp < farmers[i].maxHp) 
+			{
+				Text hpText;
+
+				hpText.setFont(font);
+				hpText.setCharacterSize(15);
+				hpText.setFillColor(Color::White);
+
+				hpText.setString("HP:" + std::to_string(farmers[i].hp) + "/" + std::to_string(farmers[i].maxHp));
+				hpText.setPosition(farmers[i].getPosition().x, farmers[i].getPosition().y - hpText.getGlobalBounds().height);
+
+				window.draw(hpText);
+			}
 		}
 
 		for (size_t i = 0; i < projectiles.size(); i++)
@@ -291,6 +328,8 @@ int main()
 		window.setView(window.getDefaultView());
 
 		window.draw(hpBar);
+		window.draw(atackBar);
+		window.draw(atackIcon);
 
 		if (player.hp <= 0)
 		{

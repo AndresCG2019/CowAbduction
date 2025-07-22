@@ -34,9 +34,9 @@ void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducti
 	}
 }
 
-void handlePlayerAtack(RectangleShape& player, std::vector<Projectile>& playerProjectiles, Texture& projTexture, float dt)
+void handlePlayerAtack(Player& player, std::vector<Projectile>& playerProjectiles, Texture& projTexture, float dt)
 {
-	if (Keyboard::isKeyPressed(Keyboard::E))
+	if (Keyboard::isKeyPressed(Keyboard::E) && player.shootTimer.getElapsedTime().asSeconds() > player.shootCoolDownSeconds)
 	{
 		Projectile projectile(Vector2f(40.f, 40.f));
 		projectile.setPosition(player.getPosition().x, player.getPosition().y + 100.f);
@@ -44,17 +44,7 @@ void handlePlayerAtack(RectangleShape& player, std::vector<Projectile>& playerPr
 		projectile.setTexture(&projTexture);
 
 		playerProjectiles.push_back(projectile);
-
-		/*for (size_t i = 0; i < farmers.size(); i++)
-		{
-			if (projectile.getGlobalBounds().intersects(farmers[i].getGlobalBounds()))
-			{
-				farmers[i].hp -= 3;
-
-				if (farmers[i].hp <= 0)
-					farmers.erase(farmers.begin() + i);
-			}
-		}*/
+		player.shootTimer.restart();
 	}
 }
 
@@ -135,7 +125,7 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 {
 	for (size_t i = 0; i < projectiles.size(); i++)
 	{
-		projectiles[i].move(projectiles[i].direction * dt * 60.f);
+		projectiles[i].move(projectiles[i].direction * dt * 800.f);
 
 		// los proyectiles se borran cuando salen de la pantalla
 		if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (gridSizeF * mapSize) - gridSizeF)
@@ -155,31 +145,32 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 	}
 }
 
-// YA SE PINTAN LOS PROYECTILES DEL JUGADOR AHORA EN EL METODO DE ABAJO HAGAMOS QUE SE MUEVAN (HACIA ABAJO POR CIERTA DISTNACIA Y LUEGO DESAPARECEN)
-// Y QUE LE HAGAN DAÑOS A LOS FARMERS
+void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
+{
+	for (size_t i = 0; i < projectiles.size(); i++)
+	{
+		projectiles[i].move(projectiles[i].direction * dt * 500.f);
 
+		// los proyectiles se borran cuando salen de la pantalla
+		if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (gridSizeF * mapSize) - gridSizeF)
+		{
+			projectiles.erase(projectiles.begin() + i);
+			break;
+		}
 
-//void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, Player& player)
-//{
-//	for (size_t i = 0; i < projectiles.size(); i++)
-//	{
-//		projectiles[i].move(projectiles[i].direction * dt * 60.f);
-//
-//		// los proyectiles se borran cuando salen de la pantalla
-//		if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (gridSizeF * mapSize) - gridSizeF)
-//		{
-//			projectiles.erase(projectiles.begin() + i);
-//		}
-//	}
-//
-//	// Colision de proyectiles del enemigo con el jugador
-//	for (size_t i = 0; i < projectiles.size(); i++)
-//	{
-//		if (projectiles[i].getGlobalBounds().intersects(player.getGlobalBounds()))
-//		{
-//			projectiles.erase(projectiles.begin() + i);
-//			player.hp--;
-//		}
-//	}
-//}
+		for (size_t j = 0; j < farmers.size(); j++)
+		{
+			if (projectiles[i].getGlobalBounds().intersects(farmers[j].getGlobalBounds()))
+			{
+				farmers[j].hp -= 1;
+
+				if (farmers[j].hp <= 0)
+					farmers.erase(farmers.begin() + j);
+
+				projectiles.erase(projectiles.begin() + i);
+				break;
+			}
+		}
+	}
+}
 
