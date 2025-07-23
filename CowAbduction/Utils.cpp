@@ -9,7 +9,7 @@ int getRandomInt(int rngMin, int rngMax)
 	return rand() % range + rngMin;
 }
 
-int handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
+int handleAbduction(Player& player, RectangleShape& beam, bool& abducting,
 	std::vector<Cow>& cows, float dt)
 {
 	if (Keyboard::isKeyPressed(Keyboard::Space))
@@ -25,6 +25,14 @@ int handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abductin
 
 				if (cows[i].abductionMeter >= cows[i].abductionMeterMax)
 				{
+					if (cows[i].isMetalCow)
+					{
+						// se le cura al jugador la mitad de su vida maxima
+						player.hp = player.hp + player.maxHp / 2;
+						// si la vida de jugador excede la vida maxima entonces se sobrescribe su vida para que sea igual a la vida maxima
+						player.hp = player.hp >= player.maxHp ? player.maxHp : player.hp;
+					}
+
 					cows.erase(cows.begin() + i);
 					// se regresa 1 cuando una vaca fue abducida exitosamente
 					return 1;
@@ -91,7 +99,7 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 	}
 }
 
-void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
+void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
 {
 	Cow cow(Vector2f(75.f, 75.f));
 	cow.setTexture(&cowTexture);
@@ -104,6 +112,15 @@ void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vec
 
 	// se le da una direccion de movimiento aleatoria a cada vaca
 	cow.movingRight = getRandomInt(0, 1) == 1 ? true : false;
+
+	// cada vaca tiene una probailidad del 25% (1 de 4 opciones) de ser metal cow (le restaura el 50% de vida
+	// al jugador al ser abducida)
+	cow.isMetalCow = getRandomInt(0, 3) == 1 ? true : false;
+
+	if (cow.isMetalCow)
+		cow.setTexture(&metalCowTexture);
+	else
+		cow.setTexture(&cowTexture);
 
 	cows.push_back(cow);
 }

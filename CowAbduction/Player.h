@@ -6,7 +6,8 @@ using namespace sf;
 class Player : public RectangleShape
 {
 public:
-	int hp = 10;
+	int maxHp = 10;
+	int hp = maxHp;
 	int shootCoolDownSeconds = 1;
 
 	Clock shootTimer;

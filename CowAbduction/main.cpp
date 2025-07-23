@@ -56,6 +56,9 @@ int main()
 	Texture cowTexture;
 	cowTexture.loadFromFile("Textures/cow.png");
 
+	Texture metalCowTexture;
+	metalCowTexture.loadFromFile("Textures/metal_cow.png");
+
 	Texture abductedCowTexture;
 	abductedCowTexture.loadFromFile("Textures/abducted_cow.png");
 
@@ -101,7 +104,7 @@ int main()
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
-		spawnCow(cowTexture, gridSizeF, mapSize, cows);
+		spawnCow(cowTexture, metalCowTexture, gridSizeF, mapSize, cows);
 	}
 
 	// Se generan granjeros en puntos aleatorios del mapa
@@ -253,7 +256,7 @@ int main()
 				}
 				else
 				{
-					spawnCow(cowTexture, gridSizeF, mapSize, cows);
+					spawnCow(cowTexture, metalCowTexture, gridSizeF, mapSize, cows);
 
 					respawnedCows++;
 					cowRespawnTimer.restart();
@@ -263,7 +266,7 @@ int main()
 			//RESPAWNEO DE GRANJEROS
 
 			if (!respawningFarmers && respawningFarmersCD.getElapsedTime().asSeconds() >= 15
-				&& farmers.size() <= INITIAL_FARMERS - 5)
+				&& farmers.size() <= 1)
 			{
 				// se activa un flag de respawneo cuando quedan menos de x granjeros
 				respawningFarmers = true;
@@ -271,9 +274,9 @@ int main()
 			}
 
 			// si el flag esta activo se respawnea un farmer cada 3 segundos hasta llegar a tener la cantidad minima de farmers definida
-			if (respawningFarmers && farmerRespawnTimer.getElapsedTime().asSeconds() >= 3)
+			if (respawningFarmers && farmerRespawnTimer.getElapsedTime().asSeconds() >= 9)
 			{
-				if (farmers.size() == INITIAL_FARMERS)
+				if (respawnedFarmers >= 7)
 				{
 					respawnedFarmers = 0;
 					respawningFarmers = false;

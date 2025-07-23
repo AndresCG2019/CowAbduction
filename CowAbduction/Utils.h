@@ -11,14 +11,14 @@ using namespace sf;
 
 int getRandomInt(int rngMin, int rngMax);
 
-int handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
+int handleAbduction(Player& player, RectangleShape& beam, bool& abducting,
 	std::vector<Cow>& cows, float dt);
 
 void handlePlayerAtack(Player& player, std::vector<Projectile>& playerProjectiles, Texture& projTexture, float dt);
 
 void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt);
 
-void spawnCow(Texture& cowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows);
+void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows);
 
 void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers);
 

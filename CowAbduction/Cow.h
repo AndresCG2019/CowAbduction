@@ -13,6 +13,7 @@ public:
 	int abductionMeterMax = 100;
 
 	bool movingRight = true;
+	bool isMetalCow = true;
 
 	Cow(Vector2f sizeParam);
 
