@@ -37,8 +37,12 @@ int main()
 	window.setFramerateLimit(120);
 
 	Clock dtClock;
+	
 	Clock respawningCowsCD;
 	Clock cowRespawnTimer;
+
+	Clock respawningFarmersCD;
+	Clock farmerRespawnTimer;
 
 	Font font;
 	font.loadFromFile("Fonts/Raleway-Black.ttf");
@@ -51,6 +55,9 @@ int main()
 
 	Texture cowTexture;
 	cowTexture.loadFromFile("Textures/cow.png");
+
+	Texture abductedCowTexture;
+	abductedCowTexture.loadFromFile("Textures/abducted_cow.png");
 
 	Texture farmerTexture;
 	farmerTexture.loadFromFile("Textures/farmer.png");
@@ -71,6 +78,13 @@ int main()
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(30);
 	abductionProgressText.setFillColor(Color::White);
+
+	Text abductedCowsText;
+	abductedCowsText.setFont(font);
+	abductedCowsText.setCharacterSize(30);
+	abductedCowsText.setFillColor(Color::White);
+	abductedCowsText.setString("0");
+	abductedCowsText.setPosition(1430.f, 850);
 
 	Text gameOverText;
 	gameOverText.setFont(font);
@@ -131,6 +145,11 @@ int main()
 	atackIcon.setPosition(1700.f, 900.f);
 	atackIcon.setSize(Vector2f(80.f, 80.f));
 
+	RectangleShape cowIcon;
+	cowIcon.setTexture(&abductedCowTexture);
+	cowIcon.setPosition(1400.f, 900.f);
+	cowIcon.setSize(Vector2f(80.f, 80.f));
+
 	Player player(Vector2f(150.f, 150.f));
 	RectangleShape beam(Vector2f(150.f, 150.f));
 	Projectile playerProjectile(Vector2f(150.f, 150.f));
@@ -147,7 +166,12 @@ int main()
 
 	bool abducting = false;
 	bool respawningCows = false;
+	bool respawningFarmers = false;
+
+	int abductedCows = 0;
+
 	int respawnedCows = 0;
+	int respawnedFarmers = 0;
 
 	// se coloca al centro en el player para que este en el centro del view (el view se coloca en el centro de la pantalla tambien mas arriba)
 	// hecho para lograr que el view se mueva junto con el jugador
@@ -171,7 +195,11 @@ int main()
 		if (player.hp > 0)
 		{
 			handlePlayerCameraMovement(player, view, viewSpeed, dt);
-			handleAbduction(player, beam, abducting, cows, dt);
+
+			// ya que handleAbduction regresa 1 cuando se abduce completamente a una vaca entonces aqui sumamos 1 a abductedCows cuando la
+			// abduccion se completa y no se suma nada (0) cuando no es asi.
+			abductedCows = abductedCows + handleAbduction(player, beam, abducting, cows, dt);
+			abductedCowsText.setString(std::to_string(abductedCows));
 
 			handlePlayerAtack(player, playerProjectiles, playerProjectileTexture, dt);
 
@@ -231,6 +259,35 @@ int main()
 					cowRespawnTimer.restart();
 				}
 			}
+
+			//RESPAWNEO DE GRANJEROS
+
+			if (!respawningFarmers && respawningFarmersCD.getElapsedTime().asSeconds() >= 15
+				&& farmers.size() <= INITIAL_FARMERS - 5)
+			{
+				// se activa un flag de respawneo cuando quedan menos de x granjeros
+				respawningFarmers = true;
+				farmerRespawnTimer.restart();
+			}
+
+			// si el flag esta activo se respawnea un farmer cada 3 segundos hasta llegar a tener la cantidad minima de farmers definida
+			if (respawningFarmers && farmerRespawnTimer.getElapsedTime().asSeconds() >= 3)
+			{
+				if (farmers.size() == INITIAL_FARMERS)
+				{
+					respawnedFarmers = 0;
+					respawningFarmers = false;
+					respawningFarmersCD.restart();
+				}
+				else
+				{
+					spawnFarmer(farmerTexture, gridSizeF, mapSize, farmers);
+
+					respawnedFarmers++;
+					farmerRespawnTimer.restart();
+				}
+			}
+
 		}
 
 		//---RENDER---
@@ -330,6 +387,8 @@ int main()
 		window.draw(hpBar);
 		window.draw(atackBar);
 		window.draw(atackIcon);
+		window.draw(cowIcon);
+		window.draw(abductedCowsText);
 
 		if (player.hp <= 0)
 		{

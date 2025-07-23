@@ -9,7 +9,7 @@ int getRandomInt(int rngMin, int rngMax)
 	return rand() % range + rngMin;
 }
 
-void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
+int handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
 	std::vector<Cow>& cows, float dt)
 {
 	if (Keyboard::isKeyPressed(Keyboard::Space))
@@ -24,7 +24,11 @@ void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducti
 				cows[i].abductionMeter += 10 * (dt * 12);
 
 				if (cows[i].abductionMeter >= cows[i].abductionMeterMax)
+				{
 					cows.erase(cows.begin() + i);
+					// se regresa 1 cuando una vaca fue abducida exitosamente
+					return 1;
+				}
 			}
 		}
 	}
@@ -32,11 +36,12 @@ void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducti
 	{
 		abducting = false;
 	}
+	return 0;
 }
 
 void handlePlayerAtack(Player& player, std::vector<Projectile>& playerProjectiles, Texture& projTexture, float dt)
 {
-	if (Keyboard::isKeyPressed(Keyboard::E) && player.shootTimer.getElapsedTime().asSeconds() > player.shootCoolDownSeconds)
+	if (Mouse::isButtonPressed(Mouse::Left) && player.shootTimer.getElapsedTime().asSeconds() > player.shootCoolDownSeconds)
 	{
 		Projectile projectile(Vector2f(40.f, 40.f));
 		projectile.setPosition(player.getPosition().x, player.getPosition().y + 100.f);

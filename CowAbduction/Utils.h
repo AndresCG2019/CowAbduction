@@ -11,7 +11,7 @@ using namespace sf;
 
 int getRandomInt(int rngMin, int rngMax);
 
-void handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
+int handleAbduction(RectangleShape& player, RectangleShape& beam, bool& abducting,
 	std::vector<Cow>& cows, float dt);
 
 void handlePlayerAtack(Player& player, std::vector<Projectile>& playerProjectiles, Texture& projTexture, float dt);
