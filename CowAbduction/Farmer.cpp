@@ -3,11 +3,21 @@
 #include "Projectile.h"
 
 Farmer::Farmer(Vector2f sizeParam)
-{
-	Font font;
-	font.loadFromFile("Fonts/Raleway-Black.ttf");
-	
+{	
 	this->setSize(sizeParam);
+}
+
+Farmer::Farmer(Vector2f sizeParam, bool isSoldier, Texture& texture)
+{
+	this->setSize(sizeParam);
+	this->setTexture(&texture);
+
+	if (isSoldier)
+	{
+		this->shootCoolDownSeconds = 1;
+		this->maxHp = 4;
+		this->hp = this->maxHp;
+	}
 }
 
 void Farmer::SetInitialPosition(float x, float y)

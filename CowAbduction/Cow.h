@@ -15,7 +15,11 @@ public:
 	bool movingRight = true;
 	bool isMetalCow = true;
 
+	//Constructor simple de la clase Cow
 	Cow(Vector2f sizeParam);
+
+	//Constructor mas completo que permite especificar la textura y si es MetalCow o no
+	Cow(Vector2f sizeParam, bool isMetalCow, Texture& texture);
 
 	void SetInitialPosition(float x, float y);
 

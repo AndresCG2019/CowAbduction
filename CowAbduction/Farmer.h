@@ -10,15 +10,20 @@ public:
 	float initPosX = 0.f;
 	float initPosY = 0.f;
 	
-	int shootCoolDownSeconds = 1;
+	int shootCoolDownSeconds = 4;
 	int maxHp = 2;
 	int hp = maxHp;
 
 	Clock shootTimer;
 
 	bool movingRight = true;
+	bool isSoldier = false;
 
+	//Constructor simple de la clase Farmer
 	Farmer(Vector2f sizeParam);
+	
+	//Constructor mas completo que permite especificar la textura y si es soldier o no
+	Farmer(Vector2f sizeParam, bool isSoldier, Texture& texture);
 
 	void SetInitialPosition(float x, float y);
 

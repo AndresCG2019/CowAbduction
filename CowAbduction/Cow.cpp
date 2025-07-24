@@ -6,6 +6,13 @@ Cow::Cow(Vector2f sizeParam)
 	this->setSize(sizeParam);
 }
 
+Cow::Cow(Vector2f sizeParam, bool isMetalCow, Texture& texture)
+{
+	this->setSize(sizeParam);
+	this->isMetalCow = isMetalCow;
+	this->setTexture(&texture);
+}
+
 void Cow::SetInitialPosition(float x, float y)
 {
 	this->initPosX = x;

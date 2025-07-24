@@ -101,11 +101,16 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 
 void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
 {
-	Cow cow(Vector2f(75.f, 75.f));
-	cow.setTexture(&cowTexture);
+	// cada vaca tiene una probailidad del 10% (1 de 10 opciones) de ser metal cow (le restaura el 50% de vida
+	// al jugador al ser abducida)
+	bool isMetalCow = getRandomInt(0, 9) == 1 ? true : false;
+
+	Texture& texture = isMetalCow ? metalCowTexture : cowTexture;
 
 	float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
 	float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+
+	Cow cow(Vector2f(75.f, 75.f), isMetalCow, texture);
 
 	cow.setPosition(posX, posY);
 	cow.SetInitialPosition(posX, posY);
@@ -113,22 +118,14 @@ void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, co
 	// se le da una direccion de movimiento aleatoria a cada vaca
 	cow.movingRight = getRandomInt(0, 1) == 1 ? true : false;
 
-	// cada vaca tiene una probailidad del 25% (1 de 4 opciones) de ser metal cow (le restaura el 50% de vida
-	// al jugador al ser abducida)
-	cow.isMetalCow = getRandomInt(0, 3) == 1 ? true : false;
-
-	if (cow.isMetalCow)
-		cow.setTexture(&metalCowTexture);
-	else
-		cow.setTexture(&cowTexture);
-
 	cows.push_back(cow);
 }
 
 void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
 {
-	Farmer farmer(Vector2f(67.f, 67.f));
-	farmer.setTexture(&farmerTexture);
+	bool isSoldier = true;
+
+	Farmer farmer(Vector2f(67.f, 67.f), isSoldier, farmerTexture);
 
 	float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
 	float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));

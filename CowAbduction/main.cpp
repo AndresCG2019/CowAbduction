@@ -50,6 +50,9 @@ int main()
 	Texture grassTexture;
 	grassTexture.loadFromFile("Textures/grass.png");
 
+	Texture barnTexture;
+	grassTexture.loadFromFile("Textures/barn.png");
+
 	Texture playerTexture;
 	playerTexture.loadFromFile("Textures/player.png");
 
@@ -64,6 +67,9 @@ int main()
 
 	Texture farmerTexture;
 	farmerTexture.loadFromFile("Textures/farmer.png");
+
+	Texture soldierTexture;
+	soldierTexture.loadFromFile("Textures/soldier.png");
 
 	Texture beamTexture;
 	beamTexture.loadFromFile("Textures/beam.png");
@@ -264,19 +270,24 @@ int main()
 			}
 
 			//RESPAWNEO DE GRANJEROS
+			// en cuanto a balance hay dos enfoques posibles; que los farmers reaparezcan constantemente al punto de que matarlos no tenga mucho
+			// punto mas alla de quitarlos de un lugar especifico en el que no quieres que esten.
+			// el otro enfoque es que no reaparezcan de manera tan seguida de modo que matarlos si tenga el proposito de mermar considerablemente
+			// la cantidad de farmers y abducir mas facilmente a las vacas (esto de cierto modo hace que el juego sea mas facil... quiza
+			// agregar una opcion de dificultad que parametrize esto tenga sentido...)
 
 			if (!respawningFarmers && respawningFarmersCD.getElapsedTime().asSeconds() >= 15
-				&& farmers.size() <= 1)
+				&& farmers.size() <= INITIAL_FARMERS - 10)
 			{
 				// se activa un flag de respawneo cuando quedan menos de x granjeros
 				respawningFarmers = true;
 				farmerRespawnTimer.restart();
 			}
 
-			// si el flag esta activo se respawnea un farmer cada 3 segundos hasta llegar a tener la cantidad minima de farmers definida
+			// si el flag esta activo se respawnea un farmer cada X segundos hasta llegar a tener la cantidad minima de farmers definida
 			if (respawningFarmers && farmerRespawnTimer.getElapsedTime().asSeconds() >= 9)
 			{
-				if (respawnedFarmers >= 7)
+				if (respawnedFarmers >= INITIAL_FARMERS)
 				{
 					respawnedFarmers = 0;
 					respawningFarmers = false;
