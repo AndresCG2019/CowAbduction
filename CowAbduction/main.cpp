@@ -23,7 +23,7 @@ int main()
 	// cada vez que se genera un numero random y al hacer esto varias veces en un segundo obtener el mismo resultado siempre
 	srand(static_cast<unsigned>(time(0)));
 
-	unsigned gridSizeU = static_cast<unsigned>(gridSizeF);
+	unsigned gridSizeU = static_cast<unsigned>(GRID_SIZE_F);
 	float dt = 0.f;
 
 	RenderWindow window(VideoMode(1920, 1080), "Cow Abduction");
@@ -75,9 +75,6 @@ int main()
 	Texture bulletUpTexture;
 	bulletUpTexture.loadFromFile("Textures/bullet_enemy_up.png");
 
-	Texture playerProjectileTexture;
-	playerProjectileTexture.loadFromFile("Textures/bullet_player.png");
-
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(30);
@@ -109,7 +106,6 @@ int main()
 	std::vector<Farmer> soldiers;
 
 	std::vector<Projectile> projectiles;
-	std::vector<Projectile> playerProjectiles;
 
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
@@ -129,20 +125,20 @@ int main()
 
 	std::vector<std::vector<RectangleShape>> tileMap;
 
-	tileMap.resize(mapSize, std::vector<RectangleShape>());
+	tileMap.resize(MAP_SIZE, std::vector<RectangleShape>());
 
 	// en este ciclo se llena el dato (mas no se dibujan) de los tiles que llenaran la pantalla
-	for (int x = 0; x < mapSize; x++)
+	for (int x = 0; x < MAP_SIZE; x++)
 	{
-		tileMap[x].resize(mapSize, RectangleShape());
-		for (int y = 0; y < mapSize; y++)
+		tileMap[x].resize(MAP_SIZE, RectangleShape());
+		for (int y = 0; y < MAP_SIZE; y++)
 		{
-			tileMap[x][y].setSize(Vector2f(gridSizeF, gridSizeF));
+			tileMap[x][y].setSize(Vector2f(GRID_SIZE_F, GRID_SIZE_F));
 			tileMap[x][y].setFillColor(Color::White);
 			tileMap[x][y].setOutlineThickness(1.f);
 			tileMap[x][y].setOutlineColor(Color::Black);
 			tileMap[x][y].setTexture(&grassTexture);
-			tileMap[x][y].setPosition(x * gridSizeF, y * gridSizeF);
+			tileMap[x][y].setPosition(x * GRID_SIZE_F, y * GRID_SIZE_F);
 		}
 	}
 
@@ -151,19 +147,12 @@ int main()
 	int fromY = 0;
 	int toY = 0;
 
-	RectangleShape atackIcon;
-	atackIcon.setFillColor(Color(123, 119, 121, 150));
-	atackIcon.setTexture(&playerProjectileTexture);
-	atackIcon.setPosition(1700.f, 900.f);
-	atackIcon.setSize(Vector2f(80.f, 80.f));
-
 	RectangleShape cowIcon;
 	cowIcon.setTexture(&abductedCowTexture);
 	cowIcon.setPosition(1400.f, 900.f);
 	cowIcon.setSize(Vector2f(80.f, 80.f));
 
 	Player player(Vector2f(150.f, 150.f));
-	RectangleShape beam(Vector2f(150.f, 150.f));
 	Projectile playerProjectile(Vector2f(150.f, 150.f));
 
 	RectangleShape hpBar;
@@ -172,12 +161,17 @@ int main()
 	hpBar.setPosition(200.f, 10.f);
 	hpBar.setOutlineThickness(-3);
 
+	RectangleShape atackIcon;
+	atackIcon.setFillColor(Color(123, 119, 121, 150));
+	atackIcon.setTexture(&player.projectileTexture);
+	atackIcon.setPosition(1700.f, 900.f);
+	atackIcon.setSize(Vector2f(80.f, 80.f));
+
 	RectangleShape atackBar;
 	atackBar.setFillColor(Color::Blue);
 	atackBar.setSize(Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 20.f, 20.f));
 	atackBar.setPosition(1640.f, 875.f);
 
-	bool abducting = false;
 	bool respawningCows = false;
 	bool respawningFarmers = false;
 	bool onGoingSoldierWave = false;
@@ -192,7 +186,7 @@ int main()
 	player.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
 	player.setTexture(&playerTexture);
 
-	beam.setTexture(&beamTexture);
+	player.beam.setTexture(&beamTexture);
 
 	while (window.isOpen())
 	{
@@ -208,14 +202,14 @@ int main()
 		//---UPDATE---
 		if (player.hp > 0)
 		{
-			handlePlayerCameraMovement(player, view, dt);
+			player.HandleMovement(view, dt);
 
-			// ya que handleAbduction regresa 1 cuando se abduce completamente a una vaca entonces aqui sumamos 1 a abductedCows cuando la
+			// ya que HandleAbduction regresa 1 cuando se abduce completamente a una vaca entonces aqui sumamos 1 a abductedCows cuando la
 			// abduccion se completa y no se suma nada (0) cuando no es asi.
-			abductedCows = abductedCows + handleAbduction(player, beam, abducting, cows, dt);
+			abductedCows = abductedCows + player.HandleAbduction(cows, dt);
 			abductedCowsText.setString(std::to_string(abductedCows));
 
-			handlePlayerAtack(player, playerProjectiles, playerProjectileTexture, dt);
+			player.HandleAttack(dt);
 
 			atackBar.setSize(player.shootTimer.getElapsedTime().asSeconds() < 1 ? Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 200.f, 20.f)
 				: Vector2f(200.f, 20.f));
@@ -230,7 +224,7 @@ int main()
 			}
 
 			handleEnemyProjectiles(dt, projectiles, player);
-			handlePlayerProjectiles(dt, playerProjectiles, farmers, soldiers, player);
+			player.HandleProjectiles(dt, farmers, soldiers);
 
 			hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 
@@ -367,31 +361,31 @@ int main()
 		window.setView(view);
 
 		// se define cierto rango de tiles para no mostrarlos todos
-		fromX = view.getCenter().x / gridSizeF - 15;
-		toX = view.getCenter().x / gridSizeF + 16;
-		fromY = view.getCenter().y / gridSizeF - 15;
-		toY = view.getCenter().y / gridSizeF + 16;
+		fromX = view.getCenter().x / GRID_SIZE_F - 15;
+		toX = view.getCenter().x / GRID_SIZE_F + 16;
+		fromY = view.getCenter().y / GRID_SIZE_F - 15;
+		toY = view.getCenter().y / GRID_SIZE_F + 16;
 
 		// se evita que las variables salgan del rango del mapsize
 		if (fromX < 0)
 			fromX = 0;
-		else if (fromX >= mapSize)
-			fromX = mapSize - 1;
+		else if (fromX >= MAP_SIZE)
+			fromX = MAP_SIZE - 1;
 
 		if (toX < 0)
 			toX = 0;
-		else if (toX >= mapSize)
-			toX = mapSize - 1;
+		else if (toX >= MAP_SIZE)
+			toX = MAP_SIZE - 1;
 
 		if (fromY < 0)
 			fromY = 0;
-		else if (fromY >= mapSize)
-			fromY = mapSize - 1;
+		else if (fromY >= MAP_SIZE)
+			fromY = MAP_SIZE - 1;
 
 		if (toY < 0)
 			toY = 0;
-		else if (toY >= mapSize)
-			toY = mapSize - 1;
+		else if (toY >= MAP_SIZE)
+			toY = MAP_SIZE - 1;
 
 		for (int x = fromX; x < toX; x++)
 		{
@@ -410,7 +404,7 @@ int main()
 			window.draw(cows[i]);
 
 			// nos aseguramos de solo mostrar la barra de abduccion cuando se esta abduciendo y solo de la vaca siendo abducida (en vez de todas)
-			if (abducting && beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
+			if (player.abducting && player.beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
 			{
 				// muestra el progreso de la abduccion en porcentaje (valor actual / (valor maximo / 100))
 				abductionProgressText.setString(std::to_string(cows[i].abductionMeter / (cows[i].abductionMeterMax / 100)) + "%");
@@ -463,15 +457,15 @@ int main()
 			window.draw(projectiles[i]);
 		}
 
-		for (size_t i = 0; i < playerProjectiles.size(); i++)
+		for (size_t i = 0; i < player.projectiles.size(); i++)
 		{
-			window.draw(playerProjectiles[i]);
+			window.draw(player.projectiles[i]);
 		}
 
 		window.draw(player);
 
-		if (abducting)
-			window.draw(beam);
+		if (player.abducting)
+			window.draw(player.beam);
 
 		window.setView(window.getDefaultView());
 
