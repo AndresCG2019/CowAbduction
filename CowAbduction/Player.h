@@ -11,6 +11,8 @@ public:
 	int shootCoolDownSeconds = 1;
 
 	Clock shootTimer;
+	Clock damageReceivedClock;
+	Clock hpRestoredClock;
 
 	Player(Vector2f sizeParam);
 };

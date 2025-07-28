@@ -19,6 +19,8 @@ int handleAbduction(Player& player, RectangleShape& beam, bool& abducting,
 
 		for (size_t i = 0; i < cows.size(); i++)
 		{
+			if (cows[i].hidden) continue;
+
 			if (beam.getGlobalBounds().intersects(cows[i].getGlobalBounds()))
 			{
 				cows[i].abductionMeter += 10 * (dt * 12);
@@ -27,6 +29,10 @@ int handleAbduction(Player& player, RectangleShape& beam, bool& abducting,
 				{
 					if (cows[i].isMetalCow)
 					{
+						// se le da al jugador un contorno verde despues de haber sido curado
+						player.hpRestoredClock.restart();
+						player.setFillColor(Color::Green);
+						
 						// se le cura al jugador la mitad de su vida maxima
 						player.hp = player.hp + player.maxHp / 2;
 						// si la vida de jugador excede la vida maxima entonces se sobrescribe su vida para que sea igual a la vida maxima
@@ -101,9 +107,9 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 
 void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
 {
-	// cada vaca tiene una probailidad del 10% (1 de 10 opciones) de ser metal cow (le restaura el 50% de vida
+	// cada vaca tiene una probailidad del x% (1 de x opciones) de ser metal cow (le restaura el 50% de vida
 	// al jugador al ser abducida)
-	bool isMetalCow = getRandomInt(0, 9) == 1 ? true : false;
+	bool isMetalCow = getRandomInt(0, 8) == 1 ? true : false;
 
 	Texture& texture = isMetalCow ? metalCowTexture : cowTexture;
 
@@ -123,7 +129,7 @@ void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, co
 
 void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
 {
-	bool isSoldier = true;
+	bool isSoldier = false;
 
 	Farmer farmer(Vector2f(67.f, 67.f), isSoldier, farmerTexture);
 
@@ -132,7 +138,6 @@ void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, st
 
 	farmer.setPosition(posX, posY);
 	farmer.SetInitialPosition(posX, posY);
-	farmer.shootCoolDownSeconds = 3;
 
 	// se le da una direccion de movimiento aleatoria a cada farmer
 	farmer.movingRight = getRandomInt(0, 1) == 1 ? true : false;
@@ -140,8 +145,44 @@ void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, st
 	farmers.push_back(farmer);
 }
 
+void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& soldiers)
+{
+	bool isSoldier = true;
+
+	// cada soldier tiene una probailidad del x% (1 de x opciones) de ser metal soldier (le restaura el 50% de vida
+	// al jugador al ser eliminado)
+	bool isMetalSoldier = getRandomInt(0, 8) == 1 ? true : false;
+
+	Farmer soldier(Vector2f(67.f, 67.f), isSoldier, soldierTexture);
+
+	float posX = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+	float posY = (float)getRandomInt(0, (gridSizeF * mapSize) - (gridSizeF * 2));
+
+	soldier.setPosition(posX, posY);
+	soldier.SetInitialPosition(posX, posY);
+	
+	if (isMetalSoldier)
+	{
+		soldier.isMetalSoldier = true;
+		soldier.setTexture(&metalSoldierTexture);
+	}
+
+	// se le da una direccion de movimiento aleatoria a cada farmer
+	soldier.movingRight = getRandomInt(0, 1) == 1 ? true : false;
+
+	soldiers.push_back(soldier);
+}
+
 void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, Player& player) 
 {
+	if (player.damageReceivedClock.getElapsedTime().asSeconds() >= 0.25f && 
+		player.hpRestoredClock.getElapsedTime().asSeconds() >= 0.25f)
+	{
+		// cada cuarto de segundo despues de que el jugador haya sido atacado (o curado)
+		// se le restablece su color original
+		player.setFillColor(Color::White);
+	}
+
 	for (size_t i = 0; i < projectiles.size(); i++)
 	{
 		projectiles[i].move(projectiles[i].direction * dt * 800.f);
@@ -160,11 +201,16 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 		{
 			projectiles.erase(projectiles.begin() + i);
 			player.hp--;
+
+			// se le da al jugador un contorno rojo despues de haber sido atacado
+			player.damageReceivedClock.restart();
+			player.setFillColor(Color::Red);
 		}
 	}
 }
 
-void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
+void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, std::vector<Farmer>& farmers,
+	std::vector<Farmer>& soldiers, Player& player)
 {
 	for (size_t i = 0; i < projectiles.size(); i++)
 	{
@@ -190,6 +236,34 @@ void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectil
 				break;
 			}
 		}
+
+		for (size_t k = 0; k < soldiers.size(); k++)
+		{
+			if (projectiles[i].getGlobalBounds().intersects(soldiers[k].getGlobalBounds()))
+			{
+				soldiers[k].hp -= 1;
+
+				if (soldiers[k].hp <= 0)
+				{
+					if (soldiers[k].isMetalSoldier)
+					{
+						// se le da al jugador un contorno rojo despues de haber sido atacado
+						player.hpRestoredClock.restart();
+						player.setFillColor(Color::Green);
+
+						// se le cura al jugador la mitad de su vida maxima
+						player.hp = player.hp + player.maxHp / 2;
+						// si la vida de jugador excede la vida maxima entonces se sobrescribe su vida para que sea igual a la vida maxima
+						player.hp = player.hp >= player.maxHp ? player.maxHp : player.hp;
+					}
+					soldiers.erase(soldiers.begin() + k);
+				}
+
+				projectiles.erase(projectiles.begin() + i);
+				break;
+			}
+		}
+
 	}
 }
 

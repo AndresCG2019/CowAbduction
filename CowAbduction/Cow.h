@@ -14,6 +14,7 @@ public:
 
 	bool movingRight = true;
 	bool isMetalCow = true;
+	bool hidden = false;
 
 	//Constructor simple de la clase Cow
 	Cow(Vector2f sizeParam);

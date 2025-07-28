@@ -22,6 +22,8 @@ int main()
 
 	const int INITIAL_COWS = 20;
 	const int INITIAL_FARMERS = 15;
+	const int SOLDIERS_WAVE = 10;
+	const int COWS_PER_WAVE = 20;
 
 	// se define srand(time(0)) solo una vez al principio para evitar el problema de llamarlo
 	// cada vez que se genera un numero random y al hacer esto varias veces en un segundo obtener el mismo resultado siempre
@@ -43,6 +45,8 @@ int main()
 
 	Clock respawningFarmersCD;
 	Clock farmerRespawnTimer;
+
+	Clock waveTextClock;
 
 	Font font;
 	font.loadFromFile("Fonts/Raleway-Black.ttf");
@@ -71,6 +75,9 @@ int main()
 	Texture soldierTexture;
 	soldierTexture.loadFromFile("Textures/soldier.png");
 
+	Texture metalSoldierTexture;
+	metalSoldierTexture.loadFromFile("Textures/metal_soldier.png");
+
 	Texture beamTexture;
 	beamTexture.loadFromFile("Textures/beam.png");
 
@@ -95,6 +102,13 @@ int main()
 	abductedCowsText.setString("0");
 	abductedCowsText.setPosition(1430.f, 850);
 
+	Text waveStartText;
+	waveStartText.setFont(font);
+	waveStartText.setCharacterSize(30);
+	waveStartText.setFillColor(Color::White);
+	waveStartText.setString("¡Elimina a los soldados para poder seguir abduciendo vacas!");
+	waveStartText.setPosition(80.f, window.getSize().y / 2);
+
 	Text gameOverText;
 	gameOverText.setFont(font);
 	gameOverText.setCharacterSize(50);
@@ -104,6 +118,8 @@ int main()
 
 	std::vector<Cow> cows;
 	std::vector<Farmer> farmers;
+	std::vector<Farmer> soldiers;
+
 	std::vector<Projectile> projectiles;
 	std::vector<Projectile> playerProjectiles;
 
@@ -167,6 +183,7 @@ int main()
 	hpBar.setFillColor(Color::Red);
 	hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 	hpBar.setPosition(200.f, 10.f);
+	hpBar.setOutlineThickness(-3);
 
 	RectangleShape atackBar;
 	atackBar.setFillColor(Color::Blue);
@@ -176,6 +193,7 @@ int main()
 	bool abducting = false;
 	bool respawningCows = false;
 	bool respawningFarmers = false;
+	bool onGoingSoldierWave = false;
 
 	int abductedCows = 0;
 
@@ -225,7 +243,9 @@ int main()
 			}
 
 			handleEnemyProjectiles(dt, projectiles, gridSizeF, mapSize, player);
-			handlePlayerProjectiles(dt, playerProjectiles, gridSizeF, mapSize, farmers);
+			handlePlayerProjectiles(dt, playerProjectiles, gridSizeF, mapSize, farmers, soldiers, player);
+
+			hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 
 			for (int i = 0; i < cows.size(); i++)
 				cows[i].Roam(dt);
@@ -236,13 +256,62 @@ int main()
 
 				farmers[i].Roam(dt);
 				farmers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
+			}
 
-				hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
+			for (int i = 0; i < soldiers.size(); i++)
+			{
+				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
+
+				soldiers[i].Roam(dt);
+				soldiers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
+			}
+
+			// si abducted cows es multiplo de 20... Oleada de soldados
+			if (abductedCows % COWS_PER_WAVE == 0 && abductedCows > 0 && !onGoingSoldierWave)
+			{
+				onGoingSoldierWave = true;
+
+				waveTextClock.restart();
+
+				respawningCows = false;
+				respawningFarmers = false;
+
+				//ocultar vacas (se ocultan en vez de eliminarse para que al terminar la oleada aparezcan todas y 
+				// no haya un tiempo de espera largo para volver a tener una buena cantidad de vacas en el mapa)
+				for (int i = 0; i < cows.size(); i++) 
+				{
+					cows[i].hidden = true;
+				}
+
+				//limpiar farmers (se eliminan para que vuelvan a aparecer desde 0 poco a poco y dar una sensacion de 
+				// alivio al jugador despues de terminar con una oleada de soldados)
+				farmers.clear();
+
+				// Se generan soldiers en puntos aleatorios del mapa
+				for (size_t i = 0; i < SOLDIERS_WAVE; i++)
+				{
+					spawnSoldier(soldierTexture, metalSoldierTexture, gridSizeF, mapSize, soldiers);
+				}
+			}
+
+			if (onGoingSoldierWave && soldiers.size() == 0)
+			{
+				player.hp = player.maxHp;
+
+				soldiers.clear();
+				onGoingSoldierWave = false;
+
+				abductedCows++;
+
+				for (int i = 0; i < cows.size(); i++)
+				{
+					cows[i].hidden = false;
+				}
 			}
 
 			//RESPAWNEO DE VACAS
 
-			if (!respawningCows && respawningCowsCD.getElapsedTime().asSeconds() >= 15
+			if (!onGoingSoldierWave && !respawningCows && respawningCowsCD.getElapsedTime().asSeconds() >= 15
 				&& cows.size() <= INITIAL_COWS - 5)
 			{
 				// se activa un flag de respawneo cuando quedan menos de x vacas
@@ -254,7 +323,7 @@ int main()
 			// si el flag esta activo se respawnea una vaca cada 3 segundos hasta llegar a x cantidad de vacas respawneadas
 			if (respawningCows && cowRespawnTimer.getElapsedTime().asSeconds() >= 3)
 			{
-				if (respawnedCows == 5)
+				if (cows.size() >= INITIAL_COWS)
 				{
 					respawnedCows = 0;
 					respawningCows = false;
@@ -276,7 +345,7 @@ int main()
 			// la cantidad de farmers y abducir mas facilmente a las vacas (esto de cierto modo hace que el juego sea mas facil... quiza
 			// agregar una opcion de dificultad que parametrize esto tenga sentido...)
 
-			if (!respawningFarmers && respawningFarmersCD.getElapsedTime().asSeconds() >= 15
+			if (!onGoingSoldierWave && !respawningFarmers && respawningFarmersCD.getElapsedTime().asSeconds() >= 15
 				&& farmers.size() <= INITIAL_FARMERS - 10)
 			{
 				// se activa un flag de respawneo cuando quedan menos de x granjeros
@@ -285,9 +354,9 @@ int main()
 			}
 
 			// si el flag esta activo se respawnea un farmer cada X segundos hasta llegar a tener la cantidad minima de farmers definida
-			if (respawningFarmers && farmerRespawnTimer.getElapsedTime().asSeconds() >= 9)
+			if (respawningFarmers && farmerRespawnTimer.getElapsedTime().asSeconds() >= 3)
 			{
-				if (respawnedFarmers >= INITIAL_FARMERS)
+				if (farmers.size() >= INITIAL_FARMERS)
 				{
 					respawnedFarmers = 0;
 					respawningFarmers = false;
@@ -349,6 +418,8 @@ int main()
 
 		for (int i = 0; i < cows.size(); i++)
 		{
+			if (cows[i].hidden) continue;
+
 			window.draw(cows[i]);
 
 			// nos aseguramos de solo mostrar la barra de abduccion cuando se esta abduciendo y solo de la vaca siendo abducida (en vez de todas)
@@ -381,6 +452,25 @@ int main()
 			}
 		}
 
+		for (size_t i = 0; i < soldiers.size(); i++)
+		{
+			window.draw(soldiers[i]);
+
+			if (soldiers[i].hp < soldiers[i].maxHp)
+			{
+				Text hpText;
+
+				hpText.setFont(font);
+				hpText.setCharacterSize(15);
+				hpText.setFillColor(Color::White);
+
+				hpText.setString("HP:" + std::to_string(soldiers[i].hp) + "/" + std::to_string(soldiers[i].maxHp));
+				hpText.setPosition(soldiers[i].getPosition().x, soldiers[i].getPosition().y - hpText.getGlobalBounds().height);
+
+				window.draw(hpText);
+			}
+		}
+
 		for (size_t i = 0; i < projectiles.size(); i++)
 		{
 			window.draw(projectiles[i]);
@@ -403,6 +493,11 @@ int main()
 		window.draw(atackIcon);
 		window.draw(cowIcon);
 		window.draw(abductedCowsText);
+
+		if (onGoingSoldierWave && waveTextClock.getElapsedTime().asSeconds() <= 4)
+		{
+			window.draw(waveStartText);
+		}
 
 		if (player.hp <= 0)
 		{

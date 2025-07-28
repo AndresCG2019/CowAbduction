@@ -22,6 +22,9 @@ void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, co
 
 void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers);
 
+void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& soldiers);
+
 void handleEnemyProjectiles(const float& dt,std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, Player& player);
 
-void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, std::vector<Farmer>& farmers);
+void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, std::vector<Farmer>& farmers,
+	std::vector<Farmer>& soldiers, Player& player);

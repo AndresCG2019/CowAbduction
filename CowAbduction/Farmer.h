@@ -11,13 +11,14 @@ public:
 	float initPosY = 0.f;
 	
 	int shootCoolDownSeconds = 4;
-	int maxHp = 2;
+	int maxHp = 1;
 	int hp = maxHp;
 
 	Clock shootTimer;
 
 	bool movingRight = true;
 	bool isSoldier = false;
+	bool isMetalSoldier = false;
 
 	//Constructor simple de la clase Farmer
 	Farmer(Vector2f sizeParam);
