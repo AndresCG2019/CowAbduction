@@ -1,4 +1,5 @@
-#include "Utils.h" 
+#include "Utils.h"
+#include "Constants.h"
 
 int getRandomInt(int rngMin, int rngMax)
 {
@@ -67,7 +68,7 @@ void handlePlayerAtack(Player& player, std::vector<Projectile>& playerProjectile
 	}
 }
 
-void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt)
+void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& dt)
 {
 	if (Keyboard::isKeyPressed(Keyboard::A))
 	{
@@ -105,7 +106,7 @@ void handlePlayerCameraMovement(RectangleShape& player, View& view, const float&
 	}
 }
 
-void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows)
+void spawnCow(Texture& cowTexture, Texture& metalCowTexture, std::vector<Cow>& cows)
 {
 	// cada vaca tiene una probailidad del x% (1 de x opciones) de ser metal cow (le restaura el 50% de vida
 	// al jugador al ser abducida)
@@ -127,7 +128,7 @@ void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, co
 	cows.push_back(cow);
 }
 
-void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers)
+void spawnFarmer(Texture& farmerTexture, std::vector<Farmer>& farmers)
 {
 	bool isSoldier = false;
 
@@ -145,7 +146,7 @@ void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, st
 	farmers.push_back(farmer);
 }
 
-void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& soldiers)
+void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, std::vector<Farmer>& soldiers)
 {
 	bool isSoldier = true;
 
@@ -173,7 +174,7 @@ void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, float g
 	soldiers.push_back(soldier);
 }
 
-void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, Player& player) 
+void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectiles, Player& player) 
 {
 	if (player.damageReceivedClock.getElapsedTime().asSeconds() >= 0.25f && 
 		player.hpRestoredClock.getElapsedTime().asSeconds() >= 0.25f)
@@ -209,7 +210,7 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 	}
 }
 
-void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, std::vector<Farmer>& farmers,
+void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, std::vector<Farmer>& farmers,
 	std::vector<Farmer>& soldiers, Player& player)
 {
 	for (size_t i = 0; i < projectiles.size(); i++)

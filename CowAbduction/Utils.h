@@ -16,15 +16,15 @@ int handleAbduction(Player& player, RectangleShape& beam, bool& abducting,
 
 void handlePlayerAtack(Player& player, std::vector<Projectile>& playerProjectiles, Texture& projTexture, float dt);
 
-void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& viewSpeed, const float& dt);
+void handlePlayerCameraMovement(RectangleShape& player, View& view, const float& dt);
 
-void spawnCow(Texture& cowTexture, Texture& metalCowTexture, float gridSizeF, const int& mapSize, std::vector<Cow>& cows);
+void spawnCow(Texture& cowTexture, Texture& metalCowTexture, std::vector<Cow>& cows);
 
-void spawnFarmer(Texture& farmerTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& farmers);
+void spawnFarmer(Texture& farmerTexture, std::vector<Farmer>& farmers);
 
-void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, float gridSizeF, const int& mapSize, std::vector<Farmer>& soldiers);
+void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, std::vector<Farmer>& soldiers);
 
-void handleEnemyProjectiles(const float& dt,std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, Player& player);
+void handleEnemyProjectiles(const float& dt,std::vector<Projectile>& projectiles, Player& player);
 
-void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectiles, const float& gridSizeF, const int& mapSize, std::vector<Farmer>& farmers,
+void handlePlayerProjectiles(const float& dt, std::vector<Projectile>& projectile, std::vector<Farmer>& farmers,
 	std::vector<Farmer>& soldiers, Player& player);

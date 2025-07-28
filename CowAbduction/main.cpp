@@ -11,26 +11,17 @@
 #include"Projectile.h" 
 #include"Player.h" 
 #include"Utils.h"
+#include"Constants.h"
 
 using namespace sf;
 
 int main()
 {
 	//---INITIALIZATION---
-	const int SCREEN_WIDTH = 1920;
-	const int SCREEN_HEIGHT = 1080;
-
-	const int INITIAL_COWS = 20;
-	const int INITIAL_FARMERS = 15;
-	const int SOLDIERS_WAVE = 10;
-	const int COWS_PER_WAVE = 20;
 
 	// se define srand(time(0)) solo una vez al principio para evitar el problema de llamarlo
 	// cada vez que se genera un numero random y al hacer esto varias veces en un segundo obtener el mismo resultado siempre
 	srand(static_cast<unsigned>(time(0)));
-
-	float gridSizeF = 100.f;
-	const int mapSize = 30;
 
 	unsigned gridSizeU = static_cast<unsigned>(gridSizeF);
 	float dt = 0.f;
@@ -53,9 +44,6 @@ int main()
 
 	Texture grassTexture;
 	grassTexture.loadFromFile("Textures/grass.png");
-
-	Texture barnTexture;
-	grassTexture.loadFromFile("Textures/barn.png");
 
 	Texture playerTexture;
 	playerTexture.loadFromFile("Textures/player.png");
@@ -126,19 +114,18 @@ int main()
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
-		spawnCow(cowTexture, metalCowTexture, gridSizeF, mapSize, cows);
+		spawnCow(cowTexture, metalCowTexture, cows);
 	}
 
 	// Se generan granjeros en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_FARMERS; i++)
 	{
-		spawnFarmer(farmerTexture, gridSizeF, mapSize, farmers);
+		spawnFarmer(farmerTexture, farmers);
 	}
 
 	View view;
 	view.setSize(1920.f, 1080.f);
 	view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
-	float viewSpeed = 500.f;
 
 	std::vector<std::vector<RectangleShape>> tileMap;
 
@@ -221,7 +208,7 @@ int main()
 		//---UPDATE---
 		if (player.hp > 0)
 		{
-			handlePlayerCameraMovement(player, view, viewSpeed, dt);
+			handlePlayerCameraMovement(player, view, dt);
 
 			// ya que handleAbduction regresa 1 cuando se abduce completamente a una vaca entonces aqui sumamos 1 a abductedCows cuando la
 			// abduccion se completa y no se suma nada (0) cuando no es asi.
@@ -242,8 +229,8 @@ int main()
 				atackIcon.setFillColor(Color::White);
 			}
 
-			handleEnemyProjectiles(dt, projectiles, gridSizeF, mapSize, player);
-			handlePlayerProjectiles(dt, playerProjectiles, gridSizeF, mapSize, farmers, soldiers, player);
+			handleEnemyProjectiles(dt, projectiles, player);
+			handlePlayerProjectiles(dt, playerProjectiles, farmers, soldiers, player);
 
 			hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 
@@ -266,7 +253,7 @@ int main()
 				soldiers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
 			}
 
-			// si abducted cows es multiplo de 20... Oleada de soldados
+			// si abducted cows es multiplo de COWS_PER_WAVE... Oleada de soldados
 			if (abductedCows % COWS_PER_WAVE == 0 && abductedCows > 0 && !onGoingSoldierWave)
 			{
 				onGoingSoldierWave = true;
@@ -290,7 +277,7 @@ int main()
 				// Se generan soldiers en puntos aleatorios del mapa
 				for (size_t i = 0; i < SOLDIERS_WAVE; i++)
 				{
-					spawnSoldier(soldierTexture, metalSoldierTexture, gridSizeF, mapSize, soldiers);
+					spawnSoldier(soldierTexture, metalSoldierTexture, soldiers);
 				}
 			}
 
@@ -331,7 +318,7 @@ int main()
 				}
 				else
 				{
-					spawnCow(cowTexture, metalCowTexture, gridSizeF, mapSize, cows);
+					spawnCow(cowTexture, metalCowTexture, cows);
 
 					respawnedCows++;
 					cowRespawnTimer.restart();
@@ -364,7 +351,7 @@ int main()
 				}
 				else
 				{
-					spawnFarmer(farmerTexture, gridSizeF, mapSize, farmers);
+					spawnFarmer(farmerTexture, farmers);
 
 					respawnedFarmers++;
 					farmerRespawnTimer.restart();
