@@ -10,6 +10,50 @@ int getRandomInt(int rngMin, int rngMax)
 	return rand() % range + rngMin;
 }
 
+//void spawnPropAt(Texture& propTexture, std::vector<Prop>& props, Vector2f size, float posX, float posY)
+//{
+//	Prop prop(size, propTexture);
+//
+//	prop.setPosition(posX, posY);
+//	prop.SetInitialPosition(posX, posY);
+//
+//	props.push_back(prop);
+//}
+
+void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f size)
+{
+	bool buscarNuevaPosicion = false;
+	int intentos = 0;
+
+	Prop prop(size, propTexture);
+
+	float posX;
+	float posY;
+
+	// Se verifica que el nuevo prop no se sobreponga a ningun otro prop y en caso de que si
+	// se le otorgara una nueva posicion hasta que no colisione con ningun otro prop
+	do
+	{
+		posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
+		posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
+
+		prop.setPosition(posX, posY);
+		prop.SetInitialPosition(posX, posY);
+
+		for (size_t i = 0; i < props.size(); i++)
+		{
+			if (props[i].getGlobalBounds().intersects(prop.getGlobalBounds()))
+			{
+				buscarNuevaPosicion = true;
+				intentos++;
+			}
+		}
+	} while (buscarNuevaPosicion && intentos < 200);
+
+	props.push_back(prop);
+}
+
+
 void spawnCow(Texture& cowTexture, Texture& metalCowTexture, std::vector<Cow>& cows)
 {
 	// cada vaca tiene una probailidad del x% (1 de x opciones) de ser metal cow (le restaura el 50% de vida

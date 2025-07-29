@@ -14,7 +14,7 @@ Farmer::Farmer(Vector2f sizeParam, bool isSoldier, Texture& texture)
 
 	if (isSoldier)
 	{
-		this->shootCoolDownSeconds = 2;
+		this->shootCoolDownSeconds = 1;
 		this->maxHp = 2;
 		this->hp = this->maxHp;
 	}

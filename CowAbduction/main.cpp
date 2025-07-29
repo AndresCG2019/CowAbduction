@@ -75,6 +75,18 @@ int main()
 	Texture bulletUpTexture;
 	bulletUpTexture.loadFromFile("Textures/bullet_enemy_up.png");
 
+	Texture tree1Texture;
+	tree1Texture.loadFromFile("Textures/tree1.png");
+
+	Texture tree2Texture;
+	tree2Texture.loadFromFile("Textures/tree2.png");
+
+	Texture tree3Texture;
+	tree3Texture.loadFromFile("Textures/tree2.png");
+
+	Texture brokenTree;
+	brokenTree.loadFromFile("Textures/broken_tree.png");
+
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(30);
@@ -104,6 +116,7 @@ int main()
 	std::vector<Cow> cows;
 	std::vector<Farmer> farmers;
 	std::vector<Farmer> soldiers;
+	std::vector<Prop> props;
 
 	std::vector<Projectile> projectiles;
 
@@ -118,6 +131,20 @@ int main()
 	{
 		spawnFarmer(farmerTexture, farmers);
 	}
+
+	// Se generan props en puntos aleatorios del mapa
+	for (size_t i = 0; i < 20; i++)
+	{
+		spawnProp(tree1Texture, props, Vector2f(150.f, 150.f));
+		spawnProp(tree2Texture, props, Vector2f(150.f, 150.f));
+		spawnProp(tree3Texture, props, Vector2f(150.f, 150.f));
+	}
+
+	for (size_t i = 0; i < 2; i++)
+	{
+		spawnProp(brokenTree, props, Vector2f(150.f, 150.f));
+	}
+
 
 	View view;
 	view.setSize(1920.f, 1080.f);
@@ -156,10 +183,15 @@ int main()
 	Projectile playerProjectile(Vector2f(150.f, 150.f));
 
 	RectangleShape hpBar;
-	hpBar.setFillColor(Color::Red);
+	hpBar.setFillColor(Color(255, 0, 0));
 	hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 	hpBar.setPosition(200.f, 10.f);
 	hpBar.setOutlineThickness(-3);
+
+	RectangleShape hpBarBackground;
+	hpBarBackground.setFillColor(Color(215, 212, 213));
+	hpBarBackground.setSize(Vector2f((float)player.hp * 20.f, 20.f));
+	hpBarBackground.setPosition(200.f, 10.f);
 
 	RectangleShape atackIcon;
 	atackIcon.setFillColor(Color(123, 119, 121, 150));
@@ -452,6 +484,11 @@ int main()
 			}
 		}
 
+		for (size_t i = 0; i < props.size(); i++)
+		{
+			window.draw(props[i]);
+		}
+
 		for (size_t i = 0; i < projectiles.size(); i++)
 		{
 			window.draw(projectiles[i]);
@@ -469,6 +506,7 @@ int main()
 
 		window.setView(window.getDefaultView());
 
+		window.draw(hpBarBackground);
 		window.draw(hpBar);
 		window.draw(atackBar);
 		window.draw(atackIcon);
