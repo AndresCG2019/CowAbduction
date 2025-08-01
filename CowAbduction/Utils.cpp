@@ -10,16 +10,6 @@ int getRandomInt(int rngMin, int rngMax)
 	return rand() % range + rngMin;
 }
 
-//void spawnPropAt(Texture& propTexture, std::vector<Prop>& props, Vector2f size, float posX, float posY)
-//{
-//	Prop prop(size, propTexture);
-//
-//	prop.setPosition(posX, posY);
-//	prop.SetInitialPosition(posX, posY);
-//
-//	props.push_back(prop);
-//}
-
 void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f size)
 {
 	bool buscarNuevaPosicion = false;

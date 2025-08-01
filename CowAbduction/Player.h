@@ -1,5 +1,6 @@
 #pragma once
 #include"SFML\Graphics.hpp"
+#include"SFML\Audio.hpp"
 #include"Projectile.h"
 #include"Farmer.h"
 #include"Cow.h"
@@ -26,6 +27,9 @@ public:
 
 	Texture projectileTexture;
 
+	/*SoundBuffer cowBuffer;
+	Sound cowSound;*/
+
 	Player(Vector2f sizeParam);
 
 	void HandleMovement(View& view, const float& dt);
@@ -34,5 +38,5 @@ public:
 
 	void HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, std::vector<Farmer>& soldiers);
 
-	int HandleAbduction(std::vector<Cow>& cows, float dt);
+	int HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound);
 };

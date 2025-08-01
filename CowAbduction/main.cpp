@@ -12,6 +12,7 @@
 #include"Player.h" 
 #include"Utils.h"
 #include"Constants.h"
+#include"SFML\Audio.hpp"
 
 using namespace sf;
 
@@ -26,7 +27,9 @@ int main()
 	unsigned gridSizeU = static_cast<unsigned>(GRID_SIZE_F);
 	float dt = 0.f;
 
-	RenderWindow window(VideoMode(1920, 1080), "Cow Abduction");
+	VideoMode desktop = sf::VideoMode::getDesktopMode();
+
+	RenderWindow window(desktop, "Cow Abduction", Style::Default);
 	window.setFramerateLimit(120);
 
 	Clock dtClock;
@@ -87,6 +90,12 @@ int main()
 	Texture brokenTree;
 	brokenTree.loadFromFile("Textures/broken_tree.png");
 
+	SoundBuffer cowBuffer;
+	cowBuffer.loadFromFile("SoundEffects/moo.wav");
+
+	Sound cowSound;
+	cowSound.setBuffer(cowBuffer);
+
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(30);
@@ -97,7 +106,8 @@ int main()
 	abductedCowsText.setCharacterSize(30);
 	abductedCowsText.setFillColor(Color::White);
 	abductedCowsText.setString("0");
-	abductedCowsText.setPosition(1430.f, 850);
+	abductedCowsText.setPosition((desktop.width / 2) + (desktop.width / 3.5)
+		, desktop.height - 300);
 
 	Text waveStartText;
 	waveStartText.setFont(font);
@@ -147,7 +157,7 @@ int main()
 
 
 	View view;
-	view.setSize(1920.f, 1080.f);
+	view.setSize(desktop.width, desktop.height);
 	view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
 
 	std::vector<std::vector<RectangleShape>> tileMap;
@@ -176,8 +186,10 @@ int main()
 
 	RectangleShape cowIcon;
 	cowIcon.setTexture(&abductedCowTexture);
-	cowIcon.setPosition(1400.f, 900.f);
+	//cowIcon.setPosition(desktop.width - 500.f, desktop.height - 250.f);	
 	cowIcon.setSize(Vector2f(80.f, 80.f));
+	cowIcon.setPosition(abductedCowsText.getPosition().x,
+		abductedCowsText.getPosition().y + cowIcon.getSize().y / 2);
 
 	Player player(Vector2f(150.f, 150.f));
 	Projectile playerProjectile(Vector2f(150.f, 150.f));
@@ -193,16 +205,18 @@ int main()
 	hpBarBackground.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 	hpBarBackground.setPosition(200.f, 10.f);
 
-	RectangleShape atackIcon;
-	atackIcon.setFillColor(Color(123, 119, 121, 150));
-	atackIcon.setTexture(&player.projectileTexture);
-	atackIcon.setPosition(1700.f, 900.f);
-	atackIcon.setSize(Vector2f(80.f, 80.f));
-
 	RectangleShape atackBar;
 	atackBar.setFillColor(Color::Blue);
 	atackBar.setSize(Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 20.f, 20.f));
-	atackBar.setPosition(1640.f, 875.f);
+	atackBar.setPosition((desktop.width / 2) + (desktop.width / 2.8)
+		, desktop.height - 300);
+
+	RectangleShape atackIcon;
+	atackIcon.setFillColor(Color(123, 119, 121, 150));
+	atackIcon.setTexture(&player.projectileTexture);
+	atackIcon.setSize(Vector2f(80.f, 80.f));
+	atackIcon.setPosition(atackBar.getPosition().x + (atackIcon.getSize().x / 2),
+		atackBar.getPosition().y + (atackIcon.getSize().y / 2));
 
 	bool respawningCows = false;
 	bool respawningFarmers = false;
@@ -238,7 +252,7 @@ int main()
 
 			// ya que HandleAbduction regresa 1 cuando se abduce completamente a una vaca entonces aqui sumamos 1 a abductedCows cuando la
 			// abduccion se completa y no se suma nada (0) cuando no es asi.
-			abductedCows = abductedCows + player.HandleAbduction(cows, dt);
+			abductedCows = abductedCows + player.HandleAbduction(cows, dt, cowSound);
 			abductedCowsText.setString(std::to_string(abductedCows));
 
 			player.HandleAttack(dt);

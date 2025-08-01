@@ -1,11 +1,15 @@
 #include"SFML\Graphics.hpp"
-#include "Player.h"
+#include"Player.h"
+#include"Utils.h"
 
 Player::Player(Vector2f sizeParam)
 {
 	this->setSize(sizeParam);
 	this->projectileTexture.loadFromFile("Textures/bullet_player.png");
 	this->beam.setSize(Vector2f(150.f, 150.f));
+
+	/*this->cowBuffer.loadFromFile("SoundEffects/moo1.wav");
+	this->cowSound.setBuffer(this->cowBuffer);*/
 }
 
 void Player::HandleMovement(View& view, const float& dt)
@@ -46,7 +50,7 @@ void Player::HandleMovement(View& view, const float& dt)
 	}
 }
 
-int Player::HandleAbduction(std::vector<Cow>& cows, float dt)
+int Player::HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound)
 {
 	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
@@ -76,6 +80,15 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt)
 					}
 
 					cows.erase(cows.begin() + i);
+
+					// Aleatoriamente se le da al sonido un timbre alto o normal
+					cowSound.setPitch(getRandomInt(0, 1) == 1 ? 1.0f : 1.5f);
+
+					if (cowSound.getStatus() != Sound::Playing)
+					{
+						cowSound.play();
+					}
+
 					// se regresa 1 cuando una vaca fue abducida exitosamente
 					return 1;
 				}
