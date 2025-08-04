@@ -8,8 +8,20 @@ Player::Player(Vector2f sizeParam)
 	this->projectileTexture.loadFromFile("Textures/bullet_player.png");
 	this->beam.setSize(Vector2f(150.f, 150.f));
 
-	/*this->cowBuffer.loadFromFile("SoundEffects/moo1.wav");
-	this->cowSound.setBuffer(this->cowBuffer);*/
+	this->abductionBuffer.loadFromFile("SoundEffects/abduction.wav");
+	this->abductionSound.setBuffer(this->abductionBuffer);
+	this->abductionSound.setLoop(true);
+	this->abductionSound.setVolume(10);
+
+	this->attackBuffer.loadFromFile("SoundEffects/laser.wav");
+	this->attackSound.setBuffer(this->attackBuffer);
+
+	this->healBuffer.loadFromFile("SoundEffects/heal.wav");
+	this->healSound.setBuffer(this->healBuffer);
+	this->healSound.setVolume(50);
+
+	this->damageBuffer.loadFromFile("SoundEffects/player_damage.wav");
+	this->damageSound.setBuffer(this->damageBuffer);
 }
 
 void Player::HandleMovement(View& view, const float& dt)
@@ -57,6 +69,10 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound)
 		this->abducting = true;
 		this->beam.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
 
+		if (this->abductionSound.getStatus() != Sound::Playing) {
+			this->abductionSound.play();
+		}
+
 		for (size_t i = 0; i < cows.size(); i++)
 		{
 			if (cows[i].hidden) continue;
@@ -69,14 +85,17 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound)
 				{
 					if (cows[i].isMetalCow)
 					{
-						// se le da al jugador un contorno verde despues de haber sido curado
+						// se le da al jugador un contorno verde por haber sido curado
 						this->hpRestoredClock.restart();
 						this->setFillColor(Color::Green);
+
+						this->healSound.play();
 
 						// se le cura al jugador la mitad de su vida maxima
 						this->hp = this->hp + this->maxHp / 2;
 						// si la vida de jugador excede la vida maxima entonces se sobrescribe su vida para que sea igual a la vida maxima
 						this->hp = this->hp >= this->maxHp ? this->maxHp : this->hp;
+
 					}
 
 					cows.erase(cows.begin() + i);
@@ -84,10 +103,7 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound)
 					// Aleatoriamente se le da al sonido un timbre alto o normal
 					cowSound.setPitch(getRandomInt(0, 1) == 1 ? 1.0f : 1.5f);
 
-					if (cowSound.getStatus() != Sound::Playing)
-					{
-						cowSound.play();
-					}
+					cowSound.play();
 
 					// se regresa 1 cuando una vaca fue abducida exitosamente
 					return 1;
@@ -98,6 +114,10 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound)
 	else
 	{
 		this->abducting = false;
+
+		if (this->abductionSound.getStatus() == Sound::Playing) {
+			this->abductionSound.stop();
+		}
 	}
 	return 0;
 }
@@ -112,11 +132,12 @@ void Player::HandleAttack(float dt)
 		projectile.setTexture(&projectileTexture);
 
 		this->projectiles.push_back(projectile);
+		this->attackSound.play();
 		this->shootTimer.restart();
 	}
 }
 
-void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, std::vector<Farmer>& soldiers)
+void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, std::vector<Farmer>& soldiers, Sound& enemyDmgSound)
 {
 	for (size_t i = 0; i < this->projectiles.size(); i++)
 	{
@@ -135,6 +156,7 @@ void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, st
 			if (this->projectiles[i].getGlobalBounds().intersects(farmers[j].getGlobalBounds()))
 			{
 				farmers[j].hp -= 1;
+				enemyDmgSound.play();
 
 				if (farmers[j].hp <= 0)
 					farmers.erase(farmers.begin() + j);
@@ -149,14 +171,17 @@ void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, st
 			if (this->projectiles[i].getGlobalBounds().intersects(soldiers[k].getGlobalBounds()))
 			{
 				soldiers[k].hp -= 1;
+				enemyDmgSound.play();
 
 				if (soldiers[k].hp <= 0)
 				{
 					if (soldiers[k].isMetalSoldier)
 					{
-						// se le da al jugador un contorno rojo despues de haber sido atacado
+						// se le da al jugador un contorno verde por haber sido curado
 						this->hpRestoredClock.restart();
 						this->setFillColor(Color::Green);
+
+						this->healSound.play();
 
 						// se le cura al jugador la mitad de su vida maxima
 						this->hp = this->hp + this->maxHp / 2;

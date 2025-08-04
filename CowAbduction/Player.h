@@ -27,8 +27,17 @@ public:
 
 	Texture projectileTexture;
 
-	/*SoundBuffer cowBuffer;
-	Sound cowSound;*/
+	SoundBuffer abductionBuffer;
+	Sound abductionSound;
+
+	SoundBuffer attackBuffer;
+	Sound attackSound;
+
+	SoundBuffer healBuffer;
+	Sound healSound;
+
+	SoundBuffer damageBuffer;
+	Sound damageSound;
 
 	Player(Vector2f sizeParam);
 
@@ -36,7 +45,7 @@ public:
 	
 	void HandleAttack(float dt);
 
-	void HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, std::vector<Farmer>& soldiers);
+	void HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, std::vector<Farmer>& soldiers, Sound& enemyDmgSound);
 
 	int HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound);
 };

@@ -141,6 +141,8 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 			projectiles.erase(projectiles.begin() + i);
 			player.hp--;
 
+			player.damageSound.play();
+
 			// se le da al jugador un contorno rojo despues de haber sido atacado
 			player.damageReceivedClock.restart();
 			player.setFillColor(Color::Red);

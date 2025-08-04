@@ -96,6 +96,19 @@ int main()
 	Sound cowSound;
 	cowSound.setBuffer(cowBuffer);
 
+	//SoundBuffer gunshotBuffer;
+	//gunshotBuffer.loadFromFile("SoundEffects/gunshot.mp3");
+
+	//Sound gunshotSound;
+	//gunshotSound.setBuffer(gunshotBuffer);
+
+	SoundBuffer enemyDamageBuffer;
+	enemyDamageBuffer.loadFromFile("SoundEffects/enemy_hurt.wav");
+
+	Sound enemyDamageSound;
+	enemyDamageSound.setBuffer(enemyDamageBuffer);
+	enemyDamageSound.setVolume(50);
+
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(30);
@@ -270,7 +283,7 @@ int main()
 			}
 
 			handleEnemyProjectiles(dt, projectiles, player);
-			player.HandleProjectiles(dt, farmers, soldiers);
+			player.HandleProjectiles(dt, farmers, soldiers, enemyDamageSound);
 
 			hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
 
