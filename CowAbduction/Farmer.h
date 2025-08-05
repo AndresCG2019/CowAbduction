@@ -4,30 +4,38 @@
 
 using namespace sf;
 
+enum FARMER_TYPES { NORMAL = 0, SOLDIER, METAL_SOLDIER };
+
 class Farmer : public RectangleShape
 {
 public:
+	short type;
+
 	float initPosX = 0.f;
 	float initPosY = 0.f;
 	
-	int shootCoolDownSeconds = 3;
-	int maxHp = 1;
+	int shootCoolDownSeconds = 0;
+	int maxHp = 0;
 	int hp = maxHp;
-
-	Clock shootTimer;
 
 	bool movingRight = true;
 	bool isSoldier = false;
 	bool isMetalSoldier = false;
-
-	//Constructor simple de la clase Farmer
-	Farmer(Vector2f sizeParam);
 	
-	//Constructor mas completo que permite especificar la textura y si es soldier o no
-	Farmer(Vector2f sizeParam, bool isSoldier, Texture& texture);
+	Farmer(Vector2f sizeParam, short type);
 
 	void SetInitialPosition(float x, float y);
 
 	void Shoot(Vector2f& playerCenter, Texture& bulletUpTex, Texture& bulletDownTex, std::vector<Projectile>& projectiles);
 	void Roam(float dt);
+private:
+	Clock shootTimer;
+
+	static Texture farmerTexture;
+	static Texture soldierTexture;
+	static Texture metalSoldierTexture;
+
+	static bool texturesLoaded;
+
+	static void LoadTexturesOnce();
 };

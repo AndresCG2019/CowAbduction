@@ -54,15 +54,6 @@ int main()
 	Texture abductedCowTexture;
 	abductedCowTexture.loadFromFile("Textures/abducted_cow.png");
 
-	Texture farmerTexture;
-	farmerTexture.loadFromFile("Textures/farmer.png");
-
-	Texture soldierTexture;
-	soldierTexture.loadFromFile("Textures/soldier.png");
-
-	Texture metalSoldierTexture;
-	metalSoldierTexture.loadFromFile("Textures/metal_soldier.png");
-
 	Texture beamTexture;
 	beamTexture.loadFromFile("Textures/beam.png");
 
@@ -152,7 +143,7 @@ int main()
 	// Se generan granjeros en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_FARMERS; i++)
 	{
-		spawnFarmer(farmerTexture, farmers);
+		spawnFarmer(farmers);
 	}
 
 	// Se generan props en puntos aleatorios del mapa
@@ -330,7 +321,7 @@ int main()
 				// Se generan soldiers en puntos aleatorios del mapa
 				for (size_t i = 0; i < SOLDIERS_WAVE; i++)
 				{
-					spawnSoldier(soldierTexture, metalSoldierTexture, soldiers);
+					spawnSoldier(soldiers);
 				}
 			}
 
@@ -404,7 +395,7 @@ int main()
 				}
 				else
 				{
-					spawnFarmer(farmerTexture, farmers);
+					spawnFarmer(farmers);
 
 					respawnedFarmers++;
 					farmerRespawnTimer.restart();

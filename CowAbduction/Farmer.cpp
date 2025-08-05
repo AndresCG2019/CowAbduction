@@ -2,22 +2,74 @@
 #include "Farmer.h"
 #include "Projectile.h"
 
-Farmer::Farmer(Vector2f sizeParam)
-{	
-	this->setSize(sizeParam);
+// Inicialización de la textura estática (necesario por ser estaticas)
+Texture Farmer::farmerTexture;
+Texture Farmer::soldierTexture;
+Texture Farmer::metalSoldierTexture;
+
+bool Farmer::texturesLoaded = false;
+
+void Farmer::LoadTexturesOnce()
+{
+	if (!texturesLoaded)
+	{
+		farmerTexture.loadFromFile("Textures/farmer.png");
+		soldierTexture.loadFromFile("Textures/soldier.png");
+		metalSoldierTexture.loadFromFile("Textures/metal_soldier.png");
+
+		texturesLoaded = true;
+	}
 }
 
-Farmer::Farmer(Vector2f sizeParam, bool isSoldier, Texture& texture)
+Farmer::Farmer(Vector2f sizeParam, short type)
 {
 	this->setSize(sizeParam);
-	this->setTexture(&texture);
+	LoadTexturesOnce();
 
-	if (isSoldier)
+	switch (type)
+	{
+	case FARMER_TYPES::NORMAL:
+		this->shootCoolDownSeconds = 3;
+		this->maxHp = 1;
+		this->setTexture(&farmerTexture);
+		break;
+	case FARMER_TYPES::SOLDIER:
+		this->shootCoolDownSeconds = 2;
+		this->maxHp = 2;
+		this->setTexture(&soldierTexture);
+		break;
+	case FARMER_TYPES::METAL_SOLDIER:
+		this->shootCoolDownSeconds = 2;
+		this->maxHp = 3;
+		this->isMetalSoldier = true;
+		this->setTexture(&metalSoldierTexture);
+		break;
+	default:
+		break;
+	}
+
+	this->hp = this->maxHp;
+
+	/*if (type == FARMER_TYPES::SOLDIER)
 	{
 		this->shootCoolDownSeconds = 2;
 		this->maxHp = 2;
 		this->hp = this->maxHp;
+		
+		if (type == FARMER_TYPES::METAL_SOLDIER)
+		{
+			this->isMetalSoldier = true;
+			this->setTexture(&metalSoldierTexture);
+		}
+		else
+		{
+			this->setTexture(&soldierTexture);
+		}
 	}
+	else
+	{
+		this->setTexture(&farmerTexture);
+	}*/
 }
 
 void Farmer::SetInitialPosition(float x, float y)

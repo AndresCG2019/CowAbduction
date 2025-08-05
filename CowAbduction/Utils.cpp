@@ -64,11 +64,11 @@ void spawnCow(std::vector<Cow>& cows)
 	cows.push_back(cow);
 }
 
-void spawnFarmer(Texture& farmerTexture, std::vector<Farmer>& farmers)
+void spawnFarmer(std::vector<Farmer>& farmers)
 {
-	bool isSoldier = false;
+	short type = FARMER_TYPES::NORMAL;
 
-	Farmer farmer(Vector2f(67.f, 67.f), isSoldier, farmerTexture);
+	Farmer farmer(Vector2f(67.f, 67.f), type);
 
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
@@ -82,27 +82,23 @@ void spawnFarmer(Texture& farmerTexture, std::vector<Farmer>& farmers)
 	farmers.push_back(farmer);
 }
 
-void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, std::vector<Farmer>& soldiers)
+void spawnSoldier(std::vector<Farmer>& soldiers)
 {
-	bool isSoldier = true;
+	short type = FARMER_TYPES::SOLDIER;
 
-	// cada soldier tiene una probailidad del x% (1 de x opciones) de ser metal soldier (le restaura el 50% de vida
+	// cada soldier tiene una probabilidad del x% (1 de x opciones) de ser metal soldier (le restaura el 50% de vida
 	// al jugador al ser eliminado)
-	bool isMetalSoldier = getRandomInt(0, 7) == 1 ? true : false;
 
-	Farmer soldier(Vector2f(67.f, 67.f), isSoldier, soldierTexture);
+	if (getRandomInt(0, 7) == 1)
+		type = FARMER_TYPES::METAL_SOLDIER;
+
+	Farmer soldier(Vector2f(67.f, 67.f), type);
 
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 
 	soldier.setPosition(posX, posY);
 	soldier.SetInitialPosition(posX, posY);
-	
-	if (isMetalSoldier)
-	{
-		soldier.isMetalSoldier = true;
-		soldier.setTexture(&metalSoldierTexture);
-	}
 
 	// se le da una direccion de movimiento aleatoria a cada farmer
 	soldier.movingRight = getRandomInt(0, 1) == 1 ? true : false;

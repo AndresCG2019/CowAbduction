@@ -16,8 +16,8 @@ void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f size);
 
 void spawnCow(std::vector<Cow>& cows);
 
-void spawnFarmer(Texture& farmerTexture, std::vector<Farmer>& farmers);
+void spawnFarmer(std::vector<Farmer>& farmers);
 
-void spawnSoldier(Texture& soldierTexture, Texture& metalSoldierTexture, std::vector<Farmer>& soldiers);
+void spawnSoldier(std::vector<Farmer>& soldiers);
 
 void handleEnemyProjectiles(const float& dt,std::vector<Projectile>& projectiles, Player& player);
