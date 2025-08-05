@@ -20,9 +20,17 @@ public:
 	Cow(Vector2f sizeParam);
 
 	//Constructor mas completo que permite especificar la textura y si es MetalCow o no
-	Cow(Vector2f sizeParam, bool isMetalCow, Texture& texture);
+	Cow(Vector2f sizeParam, bool isMetalCow);
 
 	void SetInitialPosition(float x, float y);
 
 	void Roam(float dt);
+
+private:
+	static Texture cowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
+	static Texture metalCowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
+
+	static bool textureLoaded;
+	static void LoadTextureOnce();
+
 };

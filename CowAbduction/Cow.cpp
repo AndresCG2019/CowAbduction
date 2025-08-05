@@ -1,16 +1,42 @@
 #include"SFML\Graphics.hpp"
 #include "Cow.h"
 
+// Inicialización de la textura estática (necesario por ser estaticas)
+Texture Cow::cowTexture;
+Texture Cow::metalCowTexture;
+
+bool Cow::textureLoaded = false;
+
+void Cow::LoadTextureOnce()
+{
+	// no se usa this para apuntar a textureLoaded y cowTexture precisamente porque son estaticas y se busca que tengan un valor por clase y no
+	// por instancia
+	if (!textureLoaded)
+	{
+		cowTexture.loadFromFile("Textures/cow.png");
+		metalCowTexture.loadFromFile("Textures/metal_cow.png");
+		textureLoaded = true;
+	}
+}
+
 Cow::Cow(Vector2f sizeParam)
 {
 	this->setSize(sizeParam);
+	LoadTextureOnce();
+	setTexture(&cowTexture);
 }
 
-Cow::Cow(Vector2f sizeParam, bool isMetalCow, Texture& texture)
+Cow::Cow(Vector2f sizeParam, bool isMetalCow)
 {
 	this->setSize(sizeParam);
 	this->isMetalCow = isMetalCow;
-	this->setTexture(&texture);
+
+	LoadTextureOnce();
+	
+	if (isMetalCow)
+		setTexture(&metalCowTexture);
+	else
+		setTexture(&cowTexture);
 }
 
 void Cow::SetInitialPosition(float x, float y)

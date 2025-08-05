@@ -44,18 +44,16 @@ void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f size)
 }
 
 
-void spawnCow(Texture& cowTexture, Texture& metalCowTexture, std::vector<Cow>& cows)
+void spawnCow(std::vector<Cow>& cows)
 {
 	// cada vaca tiene una probailidad del x% (1 de x opciones) de ser metal cow (le restaura el 50% de vida
 	// al jugador al ser abducida)
 	bool isMetalCow = getRandomInt(0, 9) == 1 ? true : false;
 
-	Texture& texture = isMetalCow ? metalCowTexture : cowTexture;
-
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 
-	Cow cow(Vector2f(75.f, 75.f), isMetalCow, texture);
+	Cow cow(Vector2f(75.f, 75.f), isMetalCow);
 
 	cow.setPosition(posX, posY);
 	cow.SetInitialPosition(posX, posY);

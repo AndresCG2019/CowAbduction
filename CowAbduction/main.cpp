@@ -51,12 +51,6 @@ int main()
 	Texture playerTexture;
 	playerTexture.loadFromFile("Textures/player.png");
 
-	Texture cowTexture;
-	cowTexture.loadFromFile("Textures/cow.png");
-
-	Texture metalCowTexture;
-	metalCowTexture.loadFromFile("Textures/metal_cow.png");
-
 	Texture abductedCowTexture;
 	abductedCowTexture.loadFromFile("Textures/abducted_cow.png");
 
@@ -152,7 +146,7 @@ int main()
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
-		spawnCow(cowTexture, metalCowTexture, cows);
+		spawnCow(cows);
 	}
 
 	// Se generan granjeros en puntos aleatorios del mapa
@@ -377,7 +371,7 @@ int main()
 				}
 				else
 				{
-					spawnCow(cowTexture, metalCowTexture, cows);
+					spawnCow(cows);
 
 					respawnedCows++;
 					cowRespawnTimer.restart();

@@ -14,7 +14,7 @@ int getRandomInt(int rngMin, int rngMax);
 
 void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f size);
 
-void spawnCow(Texture& cowTexture, Texture& metalCowTexture, std::vector<Cow>& cows);
+void spawnCow(std::vector<Cow>& cows);
 
 void spawnFarmer(Texture& farmerTexture, std::vector<Farmer>& farmers);
 
