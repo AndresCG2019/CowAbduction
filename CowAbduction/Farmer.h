@@ -10,7 +10,7 @@ public:
 	float initPosX = 0.f;
 	float initPosY = 0.f;
 	
-	int shootCoolDownSeconds = 4;
+	int shootCoolDownSeconds = 3;
 	int maxHp = 1;
 	int hp = maxHp;
 

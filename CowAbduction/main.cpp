@@ -109,6 +109,12 @@ int main()
 	enemyDamageSound.setBuffer(enemyDamageBuffer);
 	enemyDamageSound.setVolume(50);
 
+	Music mainTheme;
+	mainTheme.openFromFile("SoundEffects/main_theme.mp3");
+	mainTheme.setLoop(true);
+	mainTheme.setVolume(25);
+	mainTheme.play();
+
 	Text abductionProgressText;
 	abductionProgressText.setFont(font);
 	abductionProgressText.setCharacterSize(30);
@@ -249,7 +255,7 @@ int main()
 
 	while (window.isOpen())
 	{
-		dt = dtClock.restart().asSeconds();
+		dt = dtClock.restart().asSeconds();		
 
 		Event event;
 		while (window.pollEvent(event))
