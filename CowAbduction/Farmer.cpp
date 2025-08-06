@@ -2,12 +2,17 @@
 #include "Farmer.h"
 #include "Projectile.h"
 
+
 // Inicialización de la textura estática (necesario por ser estaticas)
 Texture Farmer::farmerTexture;
 Texture Farmer::soldierTexture;
 Texture Farmer::metalSoldierTexture;
 
+SoundBuffer Farmer::farmerDmgBuffer;
+Sound Farmer::farmerDmgSound;
+
 bool Farmer::texturesLoaded = false;
+bool Farmer::bufferLoaded = false;
 
 void Farmer::LoadTexturesOnce()
 {
@@ -21,10 +26,23 @@ void Farmer::LoadTexturesOnce()
 	}
 }
 
+void Farmer::LoadBufferOnce()
+{
+	if (!bufferLoaded)
+	{
+		farmerDmgBuffer.loadFromFile("SoundEffects/enemy_hurt.wav");
+		farmerDmgSound.setBuffer(farmerDmgBuffer);
+
+		bufferLoaded = true;
+	}
+}
+
 Farmer::Farmer(Vector2f sizeParam, short type)
 {
 	this->setSize(sizeParam);
+	
 	LoadTexturesOnce();
+	LoadBufferOnce();
 
 	switch (type)
 	{
@@ -98,4 +116,9 @@ void Farmer::Roam(float dt)
 		if (this->getPosition().x <= this->initPosX - 100.f)
 			this->movingRight = true;
 	}
+}
+
+void Farmer::MakeDamageSound()
+{
+	farmerDmgSound.play();
 }

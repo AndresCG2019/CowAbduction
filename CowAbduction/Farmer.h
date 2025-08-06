@@ -1,5 +1,6 @@
 #pragma once
 #include"SFML\Graphics.hpp"
+#include"SFML\Audio.hpp"
 #include"Projectile.h"
 
 using namespace sf;
@@ -28,6 +29,7 @@ public:
 
 	void Shoot(Vector2f& playerCenter, Texture& bulletUpTex, Texture& bulletDownTex, std::vector<Projectile>& projectiles);
 	void Roam(float dt);
+	void MakeDamageSound();
 private:
 	Clock shootTimer;
 
@@ -35,7 +37,12 @@ private:
 	static Texture soldierTexture;
 	static Texture metalSoldierTexture;
 
+	static SoundBuffer farmerDmgBuffer;
+	static Sound farmerDmgSound;
+
 	static bool texturesLoaded;
+	static bool bufferLoaded;
 
 	static void LoadTexturesOnce();
+	static void LoadBufferOnce();
 };

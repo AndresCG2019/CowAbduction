@@ -155,7 +155,7 @@ void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, st
 			if (this->projectiles[i].getGlobalBounds().intersects(farmers[j].getGlobalBounds()))
 			{
 				farmers[j].hp -= 1;
-				enemyDmgSound.play();
+				farmers[j].MakeDamageSound();
 
 				if (farmers[j].hp <= 0)
 					farmers.erase(farmers.begin() + j);
@@ -170,7 +170,7 @@ void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, st
 			if (this->projectiles[i].getGlobalBounds().intersects(soldiers[k].getGlobalBounds()))
 			{
 				soldiers[k].hp -= 1;
-				enemyDmgSound.play();
+				soldiers[k].MakeDamageSound();
 
 				if (soldiers[k].hp <= 0)
 				{
