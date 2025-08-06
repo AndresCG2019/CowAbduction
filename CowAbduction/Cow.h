@@ -1,5 +1,6 @@
 #pragma once
 #include"SFML\Graphics.hpp"
+#include"SFML\Audio.hpp"
 
 using namespace sf;
 
@@ -26,11 +27,18 @@ public:
 
 	void Roam(float dt);
 
+	void Moo();
+
 private:
 	static Texture cowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
 	static Texture metalCowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
 
-	static bool textureLoaded;
-	static void LoadTextureOnce();
+	static SoundBuffer mooBuffer;
+	static Sound mooSound;
 
+	static bool textureLoaded;
+	static bool bufferLoaded;
+
+	static void LoadTextureOnce();
+	static void LoadBufferOnce();
 };

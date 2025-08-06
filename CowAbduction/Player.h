@@ -47,5 +47,5 @@ public:
 
 	void HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, std::vector<Farmer>& soldiers, Sound& enemyDmgSound);
 
-	int HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound);
+	int HandleAbduction(std::vector<Cow>& cows, float dt);
 };

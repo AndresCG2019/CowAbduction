@@ -1,11 +1,16 @@
 #include"SFML\Graphics.hpp"
 #include "Cow.h"
+#include"Utils.h";
 
 // Inicialización de la textura estática (necesario por ser estaticas)
 Texture Cow::cowTexture;
 Texture Cow::metalCowTexture;
 
+SoundBuffer Cow::mooBuffer;
+Sound Cow::mooSound;
+
 bool Cow::textureLoaded = false;
+bool Cow::bufferLoaded = false;
 
 void Cow::LoadTextureOnce()
 {
@@ -15,14 +20,29 @@ void Cow::LoadTextureOnce()
 	{
 		cowTexture.loadFromFile("Textures/cow.png");
 		metalCowTexture.loadFromFile("Textures/metal_cow.png");
+
 		textureLoaded = true;
+	}
+}
+
+void Cow::LoadBufferOnce()
+{
+	if (!bufferLoaded)
+	{
+		mooBuffer.loadFromFile("SoundEffects/moo.wav");
+		mooSound.setBuffer(mooBuffer);
+
+		bufferLoaded = true;
 	}
 }
 
 Cow::Cow(Vector2f sizeParam)
 {
 	this->setSize(sizeParam);
+
 	LoadTextureOnce();
+	LoadBufferOnce();
+
 	setTexture(&cowTexture);
 }
 
@@ -32,6 +52,7 @@ Cow::Cow(Vector2f sizeParam, bool isMetalCow)
 	this->isMetalCow = isMetalCow;
 
 	LoadTextureOnce();
+	LoadBufferOnce();
 	
 	if (isMetalCow)
 		setTexture(&metalCowTexture);
@@ -63,4 +84,12 @@ void Cow::Roam(float dt)
 		if (this->getPosition().x <= this->initPosX - 100.f)
 			this->movingRight = true;
 	}
+}
+
+void Cow::Moo()
+{
+	// Aleatoriamente se le da al sonido un timbre alto o normal
+	mooSound.setPitch(getRandomInt(0, 1) == 1 ? 1.0f : 1.5f);
+
+	mooSound.play();
 }

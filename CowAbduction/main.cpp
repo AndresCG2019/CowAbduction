@@ -75,12 +75,6 @@ int main()
 	Texture brokenTree;
 	brokenTree.loadFromFile("Textures/broken_tree.png");
 
-	SoundBuffer cowBuffer;
-	cowBuffer.loadFromFile("SoundEffects/moo.wav");
-
-	Sound cowSound;
-	cowSound.setBuffer(cowBuffer);
-
 	//SoundBuffer gunshotBuffer;
 	//gunshotBuffer.loadFromFile("SoundEffects/gunshot.mp3");
 
@@ -256,7 +250,7 @@ int main()
 
 			// ya que HandleAbduction regresa 1 cuando se abduce completamente a una vaca entonces aqui sumamos 1 a abductedCows cuando la
 			// abduccion se completa y no se suma nada (0) cuando no es asi.
-			abductedCows = abductedCows + player.HandleAbduction(cows, dt, cowSound);
+			abductedCows = abductedCows + player.HandleAbduction(cows, dt);
 			abductedCowsText.setString(std::to_string(abductedCows));
 
 			player.HandleAttack(dt);

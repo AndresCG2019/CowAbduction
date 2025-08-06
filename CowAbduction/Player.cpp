@@ -62,7 +62,7 @@ void Player::HandleMovement(View& view, const float& dt)
 	}
 }
 
-int Player::HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound)
+int Player::HandleAbduction(std::vector<Cow>& cows, float dt)
 {
 	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
@@ -101,9 +101,8 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt, Sound& cowSound)
 					cows.erase(cows.begin() + i);
 
 					// Aleatoriamente se le da al sonido un timbre alto o normal
-					cowSound.setPitch(getRandomInt(0, 1) == 1 ? 1.0f : 1.5f);
+					cows[i].Moo();
 
-					cowSound.play();
 
 					// se regresa 1 cuando una vaca fue abducida exitosamente
 					return 1;

@@ -49,27 +49,6 @@ Farmer::Farmer(Vector2f sizeParam, short type)
 	}
 
 	this->hp = this->maxHp;
-
-	/*if (type == FARMER_TYPES::SOLDIER)
-	{
-		this->shootCoolDownSeconds = 2;
-		this->maxHp = 2;
-		this->hp = this->maxHp;
-		
-		if (type == FARMER_TYPES::METAL_SOLDIER)
-		{
-			this->isMetalSoldier = true;
-			this->setTexture(&metalSoldierTexture);
-		}
-		else
-		{
-			this->setTexture(&soldierTexture);
-		}
-	}
-	else
-	{
-		this->setTexture(&farmerTexture);
-	}*/
 }
 
 void Farmer::SetInitialPosition(float x, float y)
