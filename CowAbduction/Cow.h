@@ -30,6 +30,11 @@ public:
 	void Moo();
 
 private:
+	IntRect currentFrame;
+	Clock animationTimer;
+
+	void HandleAnimation();
+	
 	static Texture cowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
 	static Texture metalCowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
 

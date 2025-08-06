@@ -58,12 +58,55 @@ Cow::Cow(Vector2f sizeParam, bool isMetalCow)
 		setTexture(&metalCowTexture);
 	else
 		setTexture(&cowTexture);
+
+	this->currentFrame.left = 0;
+	this->currentFrame.top = 0;
+	this->currentFrame.height = 32;
+	this->currentFrame.width = 48;
+
+	setTextureRect(this->currentFrame);
 }
 
 void Cow::SetInitialPosition(float x, float y)
 {
 	this->initPosX = x;
 	this->initPosY = y;
+}
+
+void Cow::HandleAnimation()
+{
+	if (!this->movingRight)
+	{
+		if (this->animationTimer.getElapsedTime().asSeconds() >= 0.5f)
+		{
+			this->currentFrame.left += 48;
+			this->currentFrame.top = 0;
+
+			if (this->currentFrame.left >= 96)
+			{
+				this->currentFrame.left = 0;
+			}
+
+			this->animationTimer.restart();
+			this->setTextureRect(this->currentFrame);
+		}
+	}
+	else
+	{
+		if (this->animationTimer.getElapsedTime().asSeconds() >= 0.5f)
+		{
+			this->currentFrame.left += 48;
+			this->currentFrame.top = 32;
+
+			if (this->currentFrame.left >= 96)
+			{
+				this->currentFrame.left = 0;
+			}
+
+			this->animationTimer.restart();
+			this->setTextureRect(this->currentFrame);
+		}
+	}
 }
 
 void Cow::Roam(float dt)
@@ -75,15 +118,20 @@ void Cow::Roam(float dt)
 	if (this->movingRight)
 	{
 		this->move(0.5f * dt * 60.f, 0.f);
+
 		if (this->getPosition().x >= this->initPosX + 100.f)
 			this->movingRight = false;
 	}
 	else
 	{
 		this->move(-0.5f * dt * 60.f, 0.f);
+
 		if (this->getPosition().x <= this->initPosX - 100.f)
 			this->movingRight = true;
+
 	}
+
+	this->HandleAnimation();
 }
 
 void Cow::Moo()
