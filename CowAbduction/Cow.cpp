@@ -38,18 +38,15 @@ void Cow::LoadBufferOnce()
 
 Cow::Cow(Vector2f sizeParam)
 {
+	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
+	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
+
 	this->setSize(sizeParam);
+	this->setPosition(posX, posY);
+	this->SetInitialPosition(posX, posY);
 
-	LoadTextureOnce();
-	LoadBufferOnce();
-
-	setTexture(&cowTexture);
-}
-
-Cow::Cow(Vector2f sizeParam, bool isMetalCow)
-{
-	this->setSize(sizeParam);
-	this->isMetalCow = isMetalCow;
+	this->isMetalCow = getRandomInt(0, 9) == 1 ? true : false;
+	this->movingRight = getRandomInt(0, 1) == 1 ? true : false;
 
 	LoadTextureOnce();
 	LoadBufferOnce();

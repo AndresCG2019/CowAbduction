@@ -116,7 +116,8 @@ int main()
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
-		spawnCow(cows);
+		Cow cow(Vector2f(75.f, 75.f));
+		cows.push_back(cow);
 	}
 
 	// Se generan granjeros en puntos aleatorios del mapa
@@ -179,7 +180,7 @@ int main()
 	cowIcon.setPosition(abductedCowsText.getPosition().x,
 		abductedCowsText.getPosition().y + cowIcon.getSize().y / 2);
 
-	Player player(Vector2f(125.f, 125.f));
+	Player player(Vector2f(150.f, 150.f));
 	Projectile playerProjectile(Vector2f(150.f, 150.f));
 
 	RectangleShape hpBar;
@@ -343,7 +344,8 @@ int main()
 				}
 				else
 				{
-					spawnCow(cows);
+					Cow cow(Vector2f(75.f, 75.f));
+					cows.push_back(cow);
 
 					respawnedCows++;
 					cowRespawnTimer.restart();
