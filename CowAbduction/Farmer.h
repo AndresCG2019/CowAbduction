@@ -31,7 +31,12 @@ public:
 	void Roam(float dt);
 	void MakeDamageSound();
 private:
+	IntRect currentFrame;
+	
+	Clock animationTimer;
 	Clock shootTimer;
+
+	void HandleAnimation();
 
 	static Texture farmerTexture;
 	static Texture soldierTexture;

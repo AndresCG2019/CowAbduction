@@ -20,7 +20,7 @@ void Farmer::LoadTexturesOnce()
 	{
 		farmerTexture.loadFromFile("Textures/farmer.png");
 		soldierTexture.loadFromFile("Textures/soldier.png");
-		metalSoldierTexture.loadFromFile("Textures/metal_soldier.png");
+		metalSoldierTexture.loadFromFile("Textures/metal-soldier.png");
 
 		texturesLoaded = true;
 	}
@@ -67,12 +67,36 @@ Farmer::Farmer(Vector2f sizeParam, short type)
 	}
 
 	this->hp = this->maxHp;
+
+	this->currentFrame.left = 0;
+	this->currentFrame.top = 0;
+	this->currentFrame.height = 32;
+	this->currentFrame.width = 32;
+
+	setTextureRect(this->currentFrame);
 }
 
 void Farmer::SetInitialPosition(float x, float y)
 {
 	this->initPosX = x;
 	this->initPosY = y;
+}
+
+void Farmer::HandleAnimation()
+{
+	if (this->animationTimer.getElapsedTime().asSeconds() >= 0.5f)
+	{
+		this->currentFrame.left += 32;
+		this->currentFrame.top = 0;
+
+		if (this->currentFrame.left >= 96)
+		{
+			this->currentFrame.left = 32;
+		}
+
+		this->animationTimer.restart();
+		this->setTextureRect(this->currentFrame);
+	}
 }
 
 void Farmer::Shoot(Vector2f& playerCenter, Texture& bulletUpTex, Texture& bulletDownTex, std::vector<Projectile>& projectiles)
@@ -116,6 +140,7 @@ void Farmer::Roam(float dt)
 		if (this->getPosition().x <= this->initPosX - 100.f)
 			this->movingRight = true;
 	}
+	this->HandleAnimation();
 }
 
 void Farmer::MakeDamageSound()

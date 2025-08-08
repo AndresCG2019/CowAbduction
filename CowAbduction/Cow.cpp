@@ -130,7 +130,6 @@ void Cow::Roam(float dt)
 			this->movingRight = true;
 
 	}
-
 	this->HandleAnimation();
 }
 

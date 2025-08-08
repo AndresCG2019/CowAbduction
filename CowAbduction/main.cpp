@@ -75,6 +75,9 @@ int main()
 	Texture brokenTree;
 	brokenTree.loadFromFile("Textures/broken_tree.png");
 
+	Texture rockTexture;
+	rockTexture.loadFromFile("Textures/rock.png");
+
 	//SoundBuffer gunshotBuffer;
 	//gunshotBuffer.loadFromFile("SoundEffects/gunshot.mp3");
 
@@ -153,6 +156,11 @@ int main()
 		spawnProp(brokenTree, props, Vector2f(150.f, 150.f));
 	}
 
+	// Deshabilitado mientras encuentro una manera optima de agregarles colision con las vacas y farmers
+	/*for (size_t i = 0; i < 15; i++)
+	{
+		spawnProp(rockTexture, props, Vector2f(80.f, 80.f));
+	}*/
 
 	View view;
 	view.setSize(desktop.width, desktop.height);
