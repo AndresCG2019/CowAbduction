@@ -7,6 +7,7 @@
 Texture Farmer::farmerTexture;
 Texture Farmer::soldierTexture;
 Texture Farmer::metalSoldierTexture;
+Texture Farmer::bulletTexture;
 
 SoundBuffer Farmer::farmerDmgBuffer;
 Sound Farmer::farmerDmgSound;
@@ -21,6 +22,7 @@ void Farmer::LoadTexturesOnce()
 		farmerTexture.loadFromFile("Textures/farmer.png");
 		soldierTexture.loadFromFile("Textures/soldier.png");
 		metalSoldierTexture.loadFromFile("Textures/metal-soldier.png");
+		bulletTexture.loadFromFile("Textures/bullet_enemy.png");
 
 		texturesLoaded = true;
 	}
@@ -99,7 +101,7 @@ void Farmer::HandleAnimation()
 	}
 }
 
-void Farmer::Shoot(Vector2f& playerCenter, Texture& bulletUpTex, Texture& bulletDownTex, std::vector<Projectile>& projectiles)
+void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles)
 {
 	Vector2f farmerCenter = Vector2f(this->getPosition().x,
 		this->getPosition().y + (this->getGlobalBounds().height / 2));
@@ -110,8 +112,11 @@ void Farmer::Shoot(Vector2f& playerCenter, Texture& bulletUpTex, Texture& bullet
 
 		projectile.setPosition(farmerCenter);
 
-		// se cambia la textura de la bala dependiendo si el jugador esta arriba o abajo del granjero
-		projectile.setTexture(playerCenter.y <= farmerCenter.y ? &bulletUpTex : &bulletDownTex);
+		projectile.setTexture(&this->bulletTexture);
+
+		// se cambia la posicion de la bala dependiendo si el jugador esta arriba del granjero
+		if (playerCenter.y <= farmerCenter.y)
+			projectile.rotate(180);
 
 		// Dirección hacia el jugador en el eje Y (disparan hacia arriba o abajo dependiendo de la posicion del jugador)
 		projectile.direction = (playerCenter.y <= farmerCenter.y) ? sf::Vector2f(0.f, -1.f) : sf::Vector2f(0.f, 1.f);

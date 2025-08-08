@@ -48,20 +48,8 @@ int main()
 	Texture grassTexture;
 	grassTexture.loadFromFile("Textures/grass.png");
 
-	Texture playerTexture;
-	playerTexture.loadFromFile("Textures/player.png");
-
 	Texture abductedCowTexture;
 	abductedCowTexture.loadFromFile("Textures/abducted_cow.png");
-
-	Texture beamTexture;
-	beamTexture.loadFromFile("Textures/beam.png");
-
-	Texture bulletDownTexture;
-	bulletDownTexture.loadFromFile("Textures/bullet_enemy_down.png");
-
-	Texture bulletUpTexture;
-	bulletUpTexture.loadFromFile("Textures/bullet_enemy_up.png");
 
 	Texture tree1Texture;
 	tree1Texture.loadFromFile("Textures/tree1.png");
@@ -77,12 +65,6 @@ int main()
 
 	Texture rockTexture;
 	rockTexture.loadFromFile("Textures/rock.png");
-
-	//SoundBuffer gunshotBuffer;
-	//gunshotBuffer.loadFromFile("SoundEffects/gunshot.mp3");
-
-	//Sound gunshotSound;
-	//gunshotSound.setBuffer(gunshotBuffer);
 
 	SoundBuffer enemyDamageBuffer;
 	enemyDamageBuffer.loadFromFile("SoundEffects/enemy_hurt.wav");
@@ -197,7 +179,7 @@ int main()
 	cowIcon.setPosition(abductedCowsText.getPosition().x,
 		abductedCowsText.getPosition().y + cowIcon.getSize().y / 2);
 
-	Player player(Vector2f(150.f, 150.f));
+	Player player(Vector2f(125.f, 125.f));
 	Projectile playerProjectile(Vector2f(150.f, 150.f));
 
 	RectangleShape hpBar;
@@ -236,9 +218,6 @@ int main()
 	// se coloca al centro en el player para que este en el centro del view (el view se coloca en el centro de la pantalla tambien mas arriba)
 	// hecho para lograr que el view se mueva junto con el jugador
 	player.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
-	player.setTexture(&playerTexture);
-
-	player.beam.setTexture(&beamTexture);
 
 	while (window.isOpen())
 	{
@@ -288,7 +267,7 @@ int main()
 				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
 
 				farmers[i].Roam(dt);
-				farmers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
+				farmers[i].Shoot(playerCenter, projectiles);
 			}
 
 			for (int i = 0; i < soldiers.size(); i++)
@@ -296,7 +275,7 @@ int main()
 				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
 
 				soldiers[i].Roam(dt);
-				soldiers[i].Shoot(playerCenter, bulletUpTexture, bulletDownTexture, projectiles);
+				soldiers[i].Shoot(playerCenter, projectiles);
 			}
 
 			// si abducted cows es multiplo de COWS_PER_WAVE... Oleada de soldados

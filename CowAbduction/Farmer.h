@@ -27,7 +27,7 @@ public:
 
 	void SetInitialPosition(float x, float y);
 
-	void Shoot(Vector2f& playerCenter, Texture& bulletUpTex, Texture& bulletDownTex, std::vector<Projectile>& projectiles);
+	void Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles);
 	void Roam(float dt);
 	void MakeDamageSound();
 private:
@@ -41,6 +41,7 @@ private:
 	static Texture farmerTexture;
 	static Texture soldierTexture;
 	static Texture metalSoldierTexture;
+	static Texture bulletTexture;
 
 	static SoundBuffer farmerDmgBuffer;
 	static Sound farmerDmgSound;

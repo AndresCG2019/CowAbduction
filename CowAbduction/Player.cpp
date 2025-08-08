@@ -6,6 +6,12 @@ Player::Player(Vector2f sizeParam)
 {
 	this->setSize(sizeParam);
 	this->projectileTexture.loadFromFile("Textures/bullet_player.png");
+
+	this->playerTexture.loadFromFile("Textures/player.png");
+	this->setTexture(&this->playerTexture);
+
+	this->beamTexture.loadFromFile("Textures/beam.png");
+	this->beam.setTexture(&this->beamTexture);
 	this->beam.setSize(Vector2f(150.f, 150.f));
 
 	this->abductionBuffer.loadFromFile("SoundEffects/abduction.wav");

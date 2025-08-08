@@ -13,7 +13,6 @@ class Player : public RectangleShape
 public:
 	int maxHp = 10;
 	int hp = maxHp;
-	int shootCoolDownSeconds = 1;
 
 	bool abducting = false;
 
@@ -27,16 +26,6 @@ public:
 
 	Texture projectileTexture;
 
-	SoundBuffer abductionBuffer;
-	Sound abductionSound;
-
-	SoundBuffer attackBuffer;
-	Sound attackSound;
-
-	SoundBuffer healBuffer;
-	Sound healSound;
-
-	SoundBuffer damageBuffer;
 	Sound damageSound;
 
 	Player(Vector2f sizeParam);
@@ -48,4 +37,20 @@ public:
 	void HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, std::vector<Farmer>& soldiers, Sound& enemyDmgSound);
 
 	int HandleAbduction(std::vector<Cow>& cows, float dt);
+private:
+	int shootCoolDownSeconds = 1;
+
+	Texture playerTexture;
+	Texture beamTexture;
+
+	SoundBuffer damageBuffer;
+
+	SoundBuffer abductionBuffer;
+	Sound abductionSound;
+
+	SoundBuffer attackBuffer;
+	Sound attackSound;
+
+	SoundBuffer healBuffer;
+	Sound healSound;
 };
