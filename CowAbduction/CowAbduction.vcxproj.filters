@@ -42,6 +42,9 @@
     <ClCompile Include="Prop.cpp">
       <Filter>Archivos de origen\Entities</Filter>
     </ClCompile>
+    <ClCompile Include="Creature.cpp">
+      <Filter>Archivos de origen\Entities</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Utils.h">
@@ -63,6 +66,9 @@
       <Filter>Archivos de origen\Utils</Filter>
     </ClInclude>
     <ClInclude Include="Prop.h">
+      <Filter>Archivos de origen\Entities</Filter>
+    </ClInclude>
+    <ClInclude Include="Creature.h">
       <Filter>Archivos de origen\Entities</Filter>
     </ClInclude>
   </ItemGroup>

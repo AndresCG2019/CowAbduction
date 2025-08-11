@@ -141,6 +141,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Cow.cpp" />
+    <ClCompile Include="Creature.cpp" />
     <ClCompile Include="Farmer.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Player.cpp" />
@@ -151,6 +152,7 @@
   <ItemGroup>
     <ClInclude Include="Constants.h" />
     <ClInclude Include="Cow.h" />
+    <ClInclude Include="Creature.h" />
     <ClInclude Include="Farmer.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="Projectile.h" />

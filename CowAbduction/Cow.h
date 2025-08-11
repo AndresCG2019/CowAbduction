@@ -1,36 +1,25 @@
 #pragma once
-#include"SFML\Graphics.hpp"
-#include"SFML\Audio.hpp"
+#include"Creature.h"
 
 using namespace sf;
 
-class Cow : public RectangleShape
+class Cow : public Creature
 {
-public:
-	float initPosX = 0.f;
-	float initPosY = 0.f;
-	
+public:	
 	int abductionMeter = 0;
 	int abductionMeterMax = 100;
 
-	bool movingRight = true;
 	bool isMetalCow = true;
 	bool hidden = false;
 
 	//Constructor de la clase Cow
 	Cow(Vector2f sizeParam);
 
-	void SetInitialPosition(float x, float y);
-
-	void Roam(float dt);
-
 	void Moo();
 
 private:
-	IntRect currentFrame;
-	Clock animationTimer;
-
-	void HandleAnimation();
+	// se usa override porque se trata de un metodo virtual cuyo comportamiendo se esta sobrescribiendo
+	void HandleAnimation() override;
 	
 	static Texture cowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
 	static Texture metalCowTexture; // Textura compartida (para no cargar la textura en cada instancia de la clase)
