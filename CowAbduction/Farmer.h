@@ -18,7 +18,7 @@ public:
 	bool isSoldier = false;
 	bool isMetalSoldier = false;
 	
-	Farmer(Vector2f sizeParam, short type);
+	Farmer(short type);
 
 	void Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles);
 

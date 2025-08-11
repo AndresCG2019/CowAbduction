@@ -8,7 +8,7 @@
 
 using namespace sf;
 
-class Player : public RectangleShape
+class Player : public Sprite
 {
 public:
 	int maxHp = 10;
@@ -16,7 +16,7 @@ public:
 
 	bool abducting = false;
 
-	RectangleShape beam;
+	Sprite beam;
 
 	Clock shootTimer;
 	Clock damageReceivedClock;

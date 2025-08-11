@@ -3,10 +3,10 @@
 
 using namespace sf;
 
-class Projectile : public RectangleShape
+class Projectile : public Sprite
 {
 public:
 	Vector2f direction;
 
-	Projectile(Vector2f sizeParam);
+	Projectile(Vector2f scale);
 };

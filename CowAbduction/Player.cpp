@@ -4,15 +4,15 @@
 
 Player::Player(Vector2f sizeParam)
 {
-	this->setSize(sizeParam);
+	this->setScale(0.8f, .8f);
 	this->projectileTexture.loadFromFile("Textures/bullet_player.png");
 
 	this->playerTexture.loadFromFile("Textures/player.png");
-	this->setTexture(&this->playerTexture);
+	this->setTexture(this->playerTexture);
 
 	this->beamTexture.loadFromFile("Textures/beam.png");
-	this->beam.setTexture(&this->beamTexture);
-	this->beam.setSize(Vector2f(150.f, 150.f));
+	this->beam.setTexture(this->beamTexture);
+	this->beam.setScale(3.f, 2.f);
 
 	this->abductionBuffer.loadFromFile("SoundEffects/abduction.wav");
 	this->abductionSound.setBuffer(this->abductionBuffer);
@@ -73,7 +73,7 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt)
 	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
 		this->abducting = true;
-		this->beam.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
+		this->beam.setPosition(this->getPosition().x + 8.f, this->getPosition().y + 100.f);
 
 		if (this->abductionSound.getStatus() != Sound::Playing) {
 			this->abductionSound.play();
@@ -93,7 +93,7 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt)
 					{
 						// se le da al jugador un contorno verde por haber sido curado
 						this->hpRestoredClock.restart();
-						this->setFillColor(Color::Green);
+						this->setColor(Color::Green);
 
 						this->healSound.play();
 
@@ -131,10 +131,10 @@ void Player::HandleAttack(float dt)
 {
 	if (Mouse::isButtonPressed(Mouse::Left) && this->shootTimer.getElapsedTime().asSeconds() > this->shootCoolDownSeconds)
 	{
-		Projectile projectile(Vector2f(40.f, 40.f));
+		Projectile projectile(Vector2f(1.f, 1.f));
 		projectile.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
 		projectile.direction = sf::Vector2f(0.f, 1.f);
-		projectile.setTexture(&projectileTexture);
+		projectile.setTexture(projectileTexture);
 
 		this->projectiles.push_back(projectile);
 		this->attackSound.play();
@@ -184,7 +184,7 @@ void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, st
 					{
 						// se le da al jugador un contorno verde por haber sido curado
 						this->hpRestoredClock.restart();
-						this->setFillColor(Color::Green);
+						this->setColor(Color::Green);
 
 						this->healSound.play();
 

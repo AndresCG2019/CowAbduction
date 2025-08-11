@@ -12,7 +12,7 @@ using namespace sf;
 
 int getRandomInt(int rngMin, int rngMax);
 
-void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f size);
+void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f scale);
 
 void spawnFarmer(std::vector<Farmer>& farmers);
 

@@ -1,9 +1,9 @@
 #include "Prop.h"
 
-Prop::Prop(Vector2f sizeParam, Texture& texture)
+Prop::Prop(Vector2f scale, Texture& texture)
 {
-	this->setSize(sizeParam);
-	this->setTexture(&texture);
+	this->setScale(1.8f,1.8f);
+	this->setTexture(texture);
 }
 
 void Prop::SetInitialPosition(float x, float y)

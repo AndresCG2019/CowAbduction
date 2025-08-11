@@ -116,7 +116,7 @@ int main()
 	// Se generan vacas en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_COWS; i++)
 	{
-		Cow cow(Vector2f(75.f, 75.f));
+		Cow cow;
 		cows.push_back(cow);
 	}
 
@@ -181,7 +181,7 @@ int main()
 		abductedCowsText.getPosition().y + cowIcon.getSize().y / 2);
 
 	Player player(Vector2f(150.f, 150.f));
-	Projectile playerProjectile(Vector2f(150.f, 150.f));
+	Projectile playerProjectile(Vector2f(1.f, 1.f));
 
 	RectangleShape hpBar;
 	hpBar.setFillColor(Color(255, 0, 0));
@@ -344,7 +344,7 @@ int main()
 				}
 				else
 				{
-					Cow cow(Vector2f(75.f, 75.f));
+					Cow cow;
 					cows.push_back(cow);
 
 					respawnedCows++;

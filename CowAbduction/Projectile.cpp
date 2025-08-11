@@ -1,7 +1,7 @@
 #include"SFML\Graphics.hpp"
 #include "Projectile.h"
 
-Projectile::Projectile(Vector2f sizeParam)
+Projectile::Projectile(Vector2f scale)
 {
-	this->setSize(sizeParam);
+	this->setScale(scale);
 }

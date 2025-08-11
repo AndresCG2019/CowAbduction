@@ -13,7 +13,7 @@ public:
 	bool hidden = false;
 
 	//Constructor de la clase Cow
-	Cow(Vector2f sizeParam);
+	Cow();
 
 	void Moo();
 

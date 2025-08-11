@@ -35,12 +35,12 @@ void Cow::LoadBufferOnce()
 	}
 }
 
-Cow::Cow(Vector2f sizeParam)
+Cow::Cow()
 {
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 
-	this->setSize(sizeParam);
+	this->setScale(2.f, 2.f);
 	this->setPosition(posX, posY);
 	this->SetInitialPosition(posX, posY);
 
@@ -51,16 +51,18 @@ Cow::Cow(Vector2f sizeParam)
 	LoadBufferOnce();
 	
 	if (isMetalCow)
-		setTexture(&metalCowTexture);
+		this->setTexture(metalCowTexture);
 	else
-		setTexture(&cowTexture);
+		this->setTexture(cowTexture);
 
 	this->currentFrame.left = 0;
 	this->currentFrame.top = 0;
 	this->currentFrame.height = 32;
 	this->currentFrame.width = 48;
 
-	setTextureRect(this->currentFrame);
+	this->setTextureRect(this->currentFrame);
+
+	return;
 }
 
 void Cow::HandleAnimation()

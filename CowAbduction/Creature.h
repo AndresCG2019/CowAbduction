@@ -4,7 +4,7 @@
 
 using namespace sf;
 
-class Creature : public RectangleShape 
+class Creature : public Sprite 
 {
 public:
 	float initPosX = 0.f;
@@ -24,7 +24,4 @@ protected:
 	// se usa virtual y se iguala a 0 para indicar que es un metodo virtual puro, osea que no tiene implementacion en la clase base
 	// y solo la tiene en las clases derivadas por medio de override
 	virtual void HandleAnimation() = 0;
-
-private:
-
 };

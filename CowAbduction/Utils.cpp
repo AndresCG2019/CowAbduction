@@ -10,12 +10,12 @@ int getRandomInt(int rngMin, int rngMax)
 	return rand() % range + rngMin;
 }
 
-void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f size)
+void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f scale)
 {
 	bool buscarNuevaPosicion = false;
 	int intentos = 0;
 
-	Prop prop(size, propTexture);
+	Prop prop(scale, propTexture);
 
 	float posX;
 	float posY;
@@ -48,7 +48,7 @@ void spawnFarmer(std::vector<Farmer>& farmers)
 {
 	short type = FARMER_TYPES::NORMAL;
 
-	Farmer farmer(Vector2f(67.f, 67.f), type);
+	Farmer farmer(type);
 
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
@@ -72,7 +72,7 @@ void spawnSoldier(std::vector<Farmer>& soldiers)
 	if (getRandomInt(0, 7) == 1)
 		type = FARMER_TYPES::METAL_SOLDIER;
 
-	Farmer soldier(Vector2f(67.f, 67.f), type);
+	Farmer soldier(type);
 
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
@@ -93,7 +93,7 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 	{
 		// cada cuarto de segundo despues de que el jugador haya sido atacado (o curado)
 		// se le restablece su color original
-		player.setFillColor(Color::White);
+		player.setColor(Color::White);
 	}
 
 	for (size_t i = 0; i < projectiles.size(); i++)
@@ -119,7 +119,7 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 
 			// se le da al jugador un contorno rojo despues de haber sido atacado
 			player.damageReceivedClock.restart();
-			player.setFillColor(Color::Red);
+			player.setColor(Color::Red);
 		}
 	}
 }

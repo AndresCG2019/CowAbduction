@@ -38,9 +38,9 @@ void Farmer::LoadBufferOnce()
 	}
 }
 
-Farmer::Farmer(Vector2f sizeParam, short type)
+Farmer::Farmer(short type)
 {
-	this->setSize(sizeParam);
+	this->setScale(2.f, 2.f);
 	
 	LoadTexturesOnce();
 	LoadBufferOnce();
@@ -50,18 +50,18 @@ Farmer::Farmer(Vector2f sizeParam, short type)
 	case FARMER_TYPES::NORMAL:
 		this->shootCoolDownSeconds = 3;
 		this->maxHp = 1;
-		this->setTexture(&farmerTexture);
+		this->setTexture(farmerTexture);
 		break;
 	case FARMER_TYPES::SOLDIER:
 		this->shootCoolDownSeconds = 2;
 		this->maxHp = 2;
-		this->setTexture(&soldierTexture);
+		this->setTexture(soldierTexture);
 		break;
 	case FARMER_TYPES::METAL_SOLDIER:
 		this->shootCoolDownSeconds = 2;
 		this->maxHp = 3;
 		this->isMetalSoldier = true;
-		this->setTexture(&metalSoldierTexture);
+		this->setTexture(metalSoldierTexture);
 		break;
 	default:
 		break;
@@ -102,11 +102,11 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles)
 
 	if (this->shootTimer.getElapsedTime().asSeconds() > this->shootCoolDownSeconds)
 	{
-		Projectile projectile(Vector2f(14.f, 14.f));
+		Projectile projectile(Vector2f(1.5f, 1.5f));
 
 		projectile.setPosition(farmerCenter);
 
-		projectile.setTexture(&this->bulletTexture);
+		projectile.setTexture(this->bulletTexture);
 
 		// se cambia la posicion de la bala dependiendo si el jugador esta arriba del granjero
 		if (playerCenter.y <= farmerCenter.y)
