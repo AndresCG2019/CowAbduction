@@ -106,6 +106,8 @@ int main()
 	gameOverText.setString("GAME OVER");
 	gameOverText.setPosition(100.f, window.getSize().y / 2);
 
+	int wavesPassed = 0;
+
 	std::vector<Cow> cows;
 	std::vector<Farmer> farmers;
 	std::vector<Farmer> soldiers;
@@ -123,7 +125,7 @@ int main()
 	// Se generan granjeros en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_FARMERS; i++)
 	{
-		spawnFarmer(farmers);
+		spawnFarmer(farmers, wavesPassed);
 	}
 
 	// Se generan props en puntos aleatorios del mapa
@@ -268,7 +270,7 @@ int main()
 				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
 
 				farmers[i].Roam(dt);
-				farmers[i].Shoot(playerCenter, projectiles);
+				farmers[i].Shoot(playerCenter, projectiles, wavesPassed);
 			}
 
 			for (int i = 0; i < soldiers.size(); i++)
@@ -276,7 +278,7 @@ int main()
 				Vector2f playerCenter = Vector2f(player.getPosition().x, player.getPosition().y);
 
 				soldiers[i].Roam(dt);
-				soldiers[i].Shoot(playerCenter, projectiles);
+				soldiers[i].Shoot(playerCenter, projectiles, wavesPassed);
 			}
 
 			// si abducted cows es multiplo de COWS_PER_WAVE... Oleada de soldados
@@ -300,21 +302,25 @@ int main()
 				// alivio al jugador despues de terminar con una oleada de soldados)
 				farmers.clear();
 
-				// Se generan soldiers en puntos aleatorios del mapa
-				for (size_t i = 0; i < SOLDIERS_WAVE; i++)
+				// Se generan soldiers en puntos aleatorios del mapa y por cada oleada superada se agregan mas soldados
+				for (size_t i = 0; i < SOLDIERS_WAVE + wavesPassed ; i++)
 				{
-					spawnSoldier(soldiers);
+					spawnSoldier(soldiers, wavesPassed);
 				}
 			}
 
 			if (onGoingSoldierWave && soldiers.size() == 0)
 			{
+				// A esta condicion se entra cuando ya se elimino a todos los soldados de una oleada
+				// por lo que se restablece el hp del jugador, se desactiva el flag de oleada activa y se
+				// vuelven a mostrar las vacas
 				player.hp = player.maxHp;
 
 				soldiers.clear();
 				onGoingSoldierWave = false;
 
 				abductedCows++;
+				wavesPassed++;
 
 				for (int i = 0; i < cows.size(); i++)
 				{
@@ -378,7 +384,7 @@ int main()
 				}
 				else
 				{
-					spawnFarmer(farmers);
+					spawnFarmer(farmers, wavesPassed);
 
 					respawnedFarmers++;
 					farmerRespawnTimer.restart();

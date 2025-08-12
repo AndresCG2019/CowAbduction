@@ -48,7 +48,7 @@ Farmer::Farmer(short type)
 	switch (type)
 	{
 	case FARMER_TYPES::NORMAL:
-		this->shootCoolDownSeconds = 3;
+		this->shootCoolDownSeconds = 4;
 		this->maxHp = 1;
 		this->setTexture(farmerTexture);
 		break;
@@ -67,6 +67,7 @@ Farmer::Farmer(short type)
 		break;
 	}
 
+	this->type = type;
 	this->hp = this->maxHp;
 
 	this->currentFrame.left = 0;
@@ -95,18 +96,21 @@ void Farmer::HandleAnimation()
 	}
 }
 
-void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles)
+void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles, int wavesPassed)
 {
 	Vector2f farmerCenter = Vector2f(this->getPosition().x,
 		this->getPosition().y + (this->getGlobalBounds().height / 2));
 
 	if (this->shootTimer.getElapsedTime().asSeconds() > this->shootCoolDownSeconds)
 	{
-		Projectile projectile(Vector2f(1.5f, 1.5f));
+		Projectile projectile(Vector2f(2.f, 2.f));
 
 		projectile.setPosition(farmerCenter);
 
 		projectile.setTexture(this->bulletTexture);
+
+		if (this->type == FARMER_TYPES::SOLDIER || this->type == FARMER_TYPES::METAL_SOLDIER)
+			projectile.damage = projectile.damage + (wavesPassed * 0.3);
 
 		// se cambia la posicion de la bala dependiendo si el jugador esta arriba del granjero
 		if (playerCenter.y <= farmerCenter.y)

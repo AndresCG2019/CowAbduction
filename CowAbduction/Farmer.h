@@ -11,16 +11,16 @@ class Farmer : public Creature
 public:
 	short type;
 	
-	int shootCoolDownSeconds = 0;
+	float shootCoolDownSeconds = 0;
 	int maxHp = 0;
-	int hp = maxHp;
+	float hp = maxHp;
 
 	bool isSoldier = false;
 	bool isMetalSoldier = false;
 	
 	Farmer(short type);
 
-	void Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles);
+	void Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles, int wavesPassed);
 
 	void MakeDamageSound();
 private:

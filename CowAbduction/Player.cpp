@@ -135,6 +135,7 @@ void Player::HandleAttack(float dt)
 		projectile.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
 		projectile.direction = sf::Vector2f(0.f, 1.f);
 		projectile.setTexture(projectileTexture);
+		projectile.damage = 0.5;
 
 		this->projectiles.push_back(projectile);
 		this->attackSound.play();
@@ -160,7 +161,7 @@ void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, st
 		{
 			if (this->projectiles[i].getGlobalBounds().intersects(farmers[j].getGlobalBounds()))
 			{
-				farmers[j].hp -= 1;
+				farmers[j].hp -= this->projectiles[i].damage;
 				farmers[j].MakeDamageSound();
 
 				if (farmers[j].hp <= 0)

@@ -11,8 +11,8 @@ using namespace sf;
 class Player : public Sprite
 {
 public:
-	int maxHp = 10;
-	int hp = maxHp;
+	float maxHp = 10;
+	float hp = maxHp;
 
 	bool abducting = false;
 
