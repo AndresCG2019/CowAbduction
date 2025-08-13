@@ -135,7 +135,6 @@ void Player::HandleAttack(float dt)
 		projectile.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
 		projectile.direction = sf::Vector2f(0.f, 1.f);
 		projectile.setTexture(projectileTexture);
-		projectile.damage = 0.5;
 
 		this->projectiles.push_back(projectile);
 		this->attackSound.play();

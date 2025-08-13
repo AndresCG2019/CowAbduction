@@ -13,6 +13,9 @@
 #include"Utils.h"
 #include"Constants.h"
 #include"SFML\Audio.hpp"
+#include <iomanip>
+#include <sstream>
+
 
 using namespace sf;
 
@@ -394,9 +397,8 @@ int main()
 		}
 
 		//---RENDER---
-		window.clear();
+		window.clear(Color::Color(58, 87, 6, 0.7));
 
-		//Render game elements
 		window.setView(view);
 
 		// se define cierto rango de tiles para no mostrarlos todos
@@ -484,7 +486,10 @@ int main()
 				hpText.setCharacterSize(15);
 				hpText.setFillColor(Color::White);
 
-				hpText.setString("HP:" + std::to_string(soldiers[i].hp) + "/" + std::to_string(soldiers[i].maxHp));
+				int hp = static_cast<int>(std::floor(soldiers[i].hp));
+				int maxHp = static_cast<int>(std::floor(soldiers[i].maxHp));
+				hpText.setString("HP:" + std::to_string(hp) + "/" + std::to_string(maxHp));
+
 				hpText.setPosition(soldiers[i].getPosition().x, soldiers[i].getPosition().y - hpText.getGlobalBounds().height);
 
 				window.draw(hpText);

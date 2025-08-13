@@ -12,7 +12,7 @@ public:
 	short type;
 	
 	float shootCoolDownSeconds = 0;
-	int maxHp = 0;
+	float maxHp = 0;
 	float hp = maxHp;
 
 	bool isSoldier = false;
