@@ -6,7 +6,7 @@ const float VIEW_SPEED = 500.f;
 
 const int INITIAL_COWS = 20;
 const int INITIAL_FARMERS = 15;
-const int SOLDIERS_WAVE = 10;
+const int SOLDIERS_WAVE = 8;
 const int COWS_PER_WAVE = 20;
 
 const float GRID_SIZE_F = 100.f;

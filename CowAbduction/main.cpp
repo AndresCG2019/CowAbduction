@@ -128,7 +128,10 @@ int main()
 	// Se generan granjeros en puntos aleatorios del mapa
 	for (size_t i = 0; i < INITIAL_FARMERS; i++)
 	{
-		spawnFarmer(farmers, wavesPassed);
+		short farmerType = FARMER_TYPES::NORMAL;
+
+		Farmer farmer(farmerType, wavesPassed);
+		farmers.push_back(farmer);
 	}
 
 	// Se generan props en puntos aleatorios del mapa
@@ -301,14 +304,18 @@ int main()
 					cows[i].hidden = true;
 				}
 
-				//limpiar farmers (se eliminan para que vuelvan a aparecer desde 0 poco a poco y dar una sensacion de 
-				// alivio al jugador despues de terminar con una oleada de soldados)
-				farmers.clear();
+				for (int i = 0; i < cows.size(); i++)
+				{
+					farmers[i].hidden = true;
+				}
 
 				// Se generan soldiers en puntos aleatorios del mapa y por cada oleada superada se agregan mas soldados
 				for (size_t i = 0; i < SOLDIERS_WAVE + wavesPassed ; i++)
 				{
-					spawnSoldier(soldiers, wavesPassed);
+					short farmerType = FARMER_TYPES::SOLDIER;
+
+					Farmer soldier(farmerType, wavesPassed);
+					soldiers.push_back(soldier);
 				}
 			}
 
@@ -328,6 +335,11 @@ int main()
 				for (int i = 0; i < cows.size(); i++)
 				{
 					cows[i].hidden = false;
+				}
+
+				for (int i = 0; i < farmers.size(); i++)
+				{
+					farmers[i].hidden = false;
 				}
 			}
 
@@ -387,9 +399,11 @@ int main()
 				}
 				else
 				{
-					spawnFarmer(farmers, wavesPassed);
+					short farmerType = FARMER_TYPES::NORMAL;
 
-					respawnedFarmers++;
+					Farmer farmer(FARMER_TYPES::NORMAL, wavesPassed);
+					farmers.push_back(farmer);
+
 					farmerRespawnTimer.restart();
 				}
 			}
@@ -457,6 +471,8 @@ int main()
 
 		for (size_t i = 0; i < farmers.size(); i++)
 		{
+			if (farmers[i].hidden) continue;
+
 			window.draw(farmers[i]);
 
 			if (farmers[i].hp < farmers[i].maxHp) 

@@ -158,6 +158,8 @@ void Player::HandleProjectiles(const float& dt, std::vector<Farmer>& farmers, st
 
 		for (size_t j = 0; j < farmers.size(); j++)
 		{
+			if (farmers[i].hidden) continue;
+
 			if (this->projectiles[i].getGlobalBounds().intersects(farmers[j].getGlobalBounds()))
 			{
 				farmers[j].hp -= this->projectiles[i].damage;

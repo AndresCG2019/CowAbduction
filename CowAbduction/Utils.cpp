@@ -44,56 +44,6 @@ void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f scale)
 }
 
 
-void spawnFarmer(std::vector<Farmer>& farmers, int wavesPassed)
-{
-	short type = FARMER_TYPES::NORMAL;
-
-	Farmer farmer(type);
-
-	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
-	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
-
-	farmer.setPosition(posX, posY);
-	farmer.SetInitialPosition(posX, posY);
-
-	// por cada oleada se aumenta la velocidad de ataque de los farmers hasta llegar al limite de 0.5 segundos
-	farmer.shootCoolDownSeconds = farmer.shootCoolDownSeconds == 0.5 ? farmer.shootCoolDownSeconds :
-	farmer.shootCoolDownSeconds - (wavesPassed * 0.3);
-
-	// se le da una direccion de movimiento aleatoria a cada farmer
-	farmer.movingRight = getRandomInt(0, 1) == 1 ? true : false;
-
-	farmers.push_back(farmer);
-}
-
-void spawnSoldier(std::vector<Farmer>& soldiers, int wavesPassed)
-{
-	short type = FARMER_TYPES::SOLDIER;
-
-	// cada soldier tiene una probabilidad del x% (1 de x opciones) de ser metal soldier (le restaura el 50% de vida
-	// al jugador al ser eliminado)
-
-	if (getRandomInt(0, 6) == 1)
-		type = FARMER_TYPES::METAL_SOLDIER;
-
-	Farmer soldier(type);
-
-	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
-	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
-
-	soldier.setPosition(posX, posY);
-	soldier.SetInitialPosition(posX, posY);
-
-	// por cada oleada se aumenta la velocidad de ataque de los soldiers hasta llegar al limite de 0.5 segundos
-	soldier.shootCoolDownSeconds = soldier.shootCoolDownSeconds == 0.5 ? soldier.shootCoolDownSeconds:
-		soldier.shootCoolDownSeconds - (wavesPassed * 0.3);
-
-	// se le da una direccion de movimiento aleatoria a cada farmer
-	soldier.movingRight = getRandomInt(0, 1) == 1 ? true : false;
-
-	soldiers.push_back(soldier);
-}
-
 void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectiles, Player& player) 
 {
 	if (player.damageReceivedClock.getElapsedTime().asSeconds() >= 0.25f && 
