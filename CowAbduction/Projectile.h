@@ -7,7 +7,8 @@ class Projectile : public Sprite
 {
 public:
 	Vector2f direction;
+
 	float damage = 1;
 
-	Projectile(Vector2f scale);
+	Projectile();
 };

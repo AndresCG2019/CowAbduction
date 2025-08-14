@@ -49,7 +49,7 @@ Farmer::Farmer(short type, int wavesPassed)
 	{
 		// cada soldier tiene una probabilidad del x% (1 de x opciones) de ser metal soldier (le restaura el 50% de vida
 		// al jugador al ser eliminado)
-		if (getRandomInt(0, 6) == 1)
+		if (getRandomInt(0,4) == 1)
 			type = FARMER_TYPES::METAL_SOLDIER;
 	}
 
@@ -129,7 +129,7 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles,
 
 	if (this->shootTimer.getElapsedTime().asSeconds() > this->shootCoolDownSeconds)
 	{
-		Projectile projectile(Vector2f(2.f, 2.f));
+		Projectile projectile;
 
 		projectile.setPosition(farmerCenter);
 
@@ -139,12 +139,43 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles,
 		if (this->type == FARMER_TYPES::SOLDIER || this->type == FARMER_TYPES::METAL_SOLDIER)
 			projectile.damage = projectile.damage >= 8 ? projectile.damage : projectile.damage + (wavesPassed * 0.3);
 
-		// se cambia la posicion de la bala dependiendo si el jugador esta arriba del granjero
-		if (playerCenter.y <= farmerCenter.y)
-			projectile.rotate(180);
+		if (std::abs(playerCenter.y - farmerCenter.y) > std::abs(playerCenter.x - farmerCenter.x)
+			|| this->type == FARMER_TYPES::NORMAL)
+		{
+			//cuando el jugador esta mas lejos en el eje vertical (y) se ataca hacia arriba y abajo (o cuando el enemigo es farmer)
+			// el valor de x/y se toman como absolutos porque al tratarse de una diferencia no nos importa si es negativa o no
 
-		// Dirección hacia el jugador en el eje Y (disparan hacia arriba o abajo dependiendo de la posicion del jugador)
-		projectile.direction = (playerCenter.y <= farmerCenter.y) ? sf::Vector2f(0.f, -1.f) : sf::Vector2f(0.f, 1.f);
+			if (playerCenter.y <= farmerCenter.y)
+			{
+				//arriba
+				projectile.direction = sf::Vector2f(0.f, -1.f);
+				projectile.rotate(180);
+			}
+			else if (playerCenter.y >= farmerCenter.y) 
+			{
+				//abajo
+				projectile.direction = sf::Vector2f(0.f, 1.f);
+			}
+		}
+		else if (this->type != FARMER_TYPES::NORMAL)
+		{
+			// en el caso contrario se ataca hacia los lados
+			if (playerCenter.x >= farmerCenter.x) 
+			{
+				//derecha
+				projectile.direction = sf::Vector2f(1.f, 0.f);
+				projectile.rotate(-90);
+			}
+			else if (playerCenter.x <= farmerCenter.x) 
+			{
+				//izquierda
+				projectile.direction = sf::Vector2f(-1.f, 0.f);
+				projectile.rotate(90);
+			}
+		}
+
+		/*if (this->type == FARMER_TYPES::METAL_SOLDIER)
+			projectile.direction = (playerCenter.x <= farmerCenter.x) ? sf::Vector2f(-1.f, 0.f) : sf::Vector2f(1.f, 0.f);*/
 
 		projectiles.push_back(projectile);
 

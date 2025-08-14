@@ -28,7 +28,7 @@ public:
 
 	Sound damageSound;
 
-	Player(Vector2f sizeParam);
+	Player();
 
 	void HandleMovement(View& view, const float& dt);
 	

@@ -2,7 +2,7 @@
 #include"Player.h"
 #include"Utils.h"
 
-Player::Player(Vector2f sizeParam)
+Player::Player()
 {
 	this->setScale(0.8f, .8f);
 	this->projectileTexture.loadFromFile("Textures/bullet_player.png");
@@ -131,7 +131,8 @@ void Player::HandleAttack(float dt)
 {
 	if (Mouse::isButtonPressed(Mouse::Left) && this->shootTimer.getElapsedTime().asSeconds() > this->shootCoolDownSeconds)
 	{
-		Projectile projectile(Vector2f(1.f, 1.f));
+		Projectile projectile;
+		projectile.setScale(1,1);
 		projectile.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
 		projectile.direction = sf::Vector2f(0.f, 1.f);
 		projectile.setTexture(projectileTexture);
