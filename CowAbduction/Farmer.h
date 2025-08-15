@@ -17,6 +17,7 @@ public:
 
 	bool isSoldier = false;
 	bool isMetalSoldier = false;
+	bool fourDirectionShooting = false;
 	bool hidden = false;
 	
 	Farmer(short type, int wavesPassed);

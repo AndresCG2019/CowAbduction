@@ -80,7 +80,7 @@ void Game::Initialize()
 	gameOverText.setFont(font);
 	gameOverText.setCharacterSize(50);
 	gameOverText.setFillColor(Color::White);
-	gameOverText.setString("GAME OVER");
+	gameOverText.setString("GAME OVER... Presiona Espacio para volver a intentar");
 	gameOverText.setPosition(100.f, window.getSize().y / 2);
 
 	// Se generan vacas en puntos aleatorios del mapa
@@ -247,6 +247,44 @@ void Game::Update()
 		HandleSoldierWave();
 		RespawnCows();
 		RespawnFarmers();
+	}
+	else 
+	{
+		if (Keyboard::isKeyPressed(Keyboard::Space))
+		{
+			player.hp = player.maxHp;
+			abductedCows = 0;
+
+			onGoingSoldierWave = false;
+			respawningCows = false;
+			respawningFarmers = false;
+
+			wavesPassed = 0;
+			abductedCows = 0;
+			respawnedCows = 0;
+			respawnedFarmers = 0;
+
+			cows.clear();
+			farmers.clear();
+			soldiers.clear();
+
+			for (size_t i = 0; i < INITIAL_COWS; i++)
+			{
+				Cow cow;
+				cows.push_back(cow);
+			}
+
+			for (size_t i = 0; i < INITIAL_FARMERS; i++)
+			{
+				short farmerType = FARMER_TYPES::NORMAL;
+
+				Farmer farmer(farmerType, wavesPassed);
+				farmers.push_back(farmer);
+			}
+
+			view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
+			player.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
+		}
 	}
 }
 

@@ -63,12 +63,15 @@ Farmer::Farmer(short type, int wavesPassed)
 	case FARMER_TYPES::SOLDIER:
 		this->shootCoolDownSeconds = 2;
 		this->maxHp = 2;
+		// cada soldado tiene una probabilidad del 50% de poder disparar en las cuatro direcciones
+		this->fourDirectionShooting = getRandomInt(0, 1) == 1;
 		this->setTexture(soldierTexture);
 		break;
 	case FARMER_TYPES::METAL_SOLDIER:
 		this->shootCoolDownSeconds = 2;
 		this->maxHp = 3;
 		this->isMetalSoldier = true;
+		this->fourDirectionShooting = true;
 		this->setTexture(metalSoldierTexture);
 		break;
 	default:
@@ -139,12 +142,11 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles,
 		if (this->type == FARMER_TYPES::SOLDIER || this->type == FARMER_TYPES::METAL_SOLDIER)
 			projectile.damage = projectile.damage >= 8 ? projectile.damage : projectile.damage + (wavesPassed * 0.3);
 
+		//los farmers normales solo pueden disparar hacia arriba y abajo, los soldados pueden disparar hacia los lados pero solo los que tengan true en
+		//fourDirectionShooting (al inicializarse tienen un 50% de probabilidad de tener este campo activo)
 		if (std::abs(playerCenter.y - farmerCenter.y) > std::abs(playerCenter.x - farmerCenter.x)
-			|| this->type == FARMER_TYPES::NORMAL)
+			|| this->type == FARMER_TYPES::NORMAL || this->fourDirectionShooting == false)
 		{
-			//cuando el jugador esta mas lejos en el eje vertical (y) se ataca hacia arriba y abajo (o cuando el enemigo es farmer)
-			// el valor de x/y se toman como absolutos porque al tratarse de una diferencia no nos importa si es negativa o no
-
 			if (playerCenter.y <= farmerCenter.y)
 			{
 				//arriba
@@ -157,7 +159,7 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles,
 				projectile.direction = sf::Vector2f(0.f, 1.f);
 			}
 		}
-		else if (this->type != FARMER_TYPES::NORMAL)
+		else if (this->type != FARMER_TYPES::NORMAL && this->fourDirectionShooting)
 		{
 			// en el caso contrario se ataca hacia los lados
 			if (playerCenter.x >= farmerCenter.x) 
@@ -173,9 +175,6 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles,
 				projectile.rotate(90);
 			}
 		}
-
-		/*if (this->type == FARMER_TYPES::METAL_SOLDIER)
-			projectile.direction = (playerCenter.x <= farmerCenter.x) ? sf::Vector2f(-1.f, 0.f) : sf::Vector2f(1.f, 0.f);*/
 
 		projectiles.push_back(projectile);
 
