@@ -14,11 +14,15 @@
 #include"Player.h" 
 #include"Utils.h"
 #include"Constants.h"
+#include"Globals.h"
 #include"SFML\Audio.hpp"
 #include <iomanip>
 #include <sstream>
 
 using namespace sf;
+
+// variable global funcionando con external linkage 
+float scaleX, scaleY;
 
 Game::Game() 
 {
@@ -33,6 +37,9 @@ void Game::Initialize()
 
 	window.create(desktop, "Cow Abduction", Style::Default);
 	window.setFramerateLimit(120);
+
+	scaleX = window.getSize().x / BASE_SCREEN_WIDTH;
+	scaleY = window.getSize().y / BASE_SCREEN_HEIGHT;
 
 	font.loadFromFile("Fonts/Raleway-Black.ttf");
 
@@ -96,15 +103,16 @@ void Game::Initialize()
 		short farmerType = FARMER_TYPES::NORMAL;
 
 		Farmer farmer(farmerType, wavesPassed);
+
 		farmers.push_back(farmer);
 	}
 
 	// Se generan props en puntos aleatorios del mapa
 	for (size_t i = 0; i < 20; i++)
 	{
-		spawnProp(tree1Texture, props, Vector2f(150.f, 150.f));
-		spawnProp(tree2Texture, props, Vector2f(150.f, 150.f));
-		spawnProp(tree3Texture, props, Vector2f(150.f, 150.f));
+		spawnProp(tree1Texture, props, Vector2f(1.8f * scaleX, 1.8f * scaleY));
+		spawnProp(tree2Texture, props, Vector2f(1.8f * scaleX, 1.8f *  scaleY));
+		spawnProp(tree3Texture, props, Vector2f(1.8f * scaleX, 1.8f * scaleY));
 	}
 
 	for (size_t i = 0; i < 2; i++)
@@ -130,19 +138,14 @@ void Game::Initialize()
 		tileMap[x].resize(MAP_SIZE, RectangleShape());
 		for (int y = 0; y < MAP_SIZE; y++)
 		{
-			tileMap[x][y].setSize(Vector2f(GRID_SIZE_F, GRID_SIZE_F));
+			tileMap[x][y].setSize(Vector2f(GRID_SIZE_F * scaleX, GRID_SIZE_F * scaleY));
 			tileMap[x][y].setFillColor(Color::White);
 			tileMap[x][y].setOutlineThickness(1.f);
 			tileMap[x][y].setOutlineColor(Color::Black);
 			tileMap[x][y].setTexture(&grassTexture);
-			tileMap[x][y].setPosition(x * GRID_SIZE_F, y * GRID_SIZE_F);
+			tileMap[x][y].setPosition(x * GRID_SIZE_F * scaleX, y * GRID_SIZE_F * scaleY);
 		}
 	}
-
-	int fromX = 0;
-	int toX = 0;
-	int fromY = 0;
-	int toY = 0;
 
 	cowIcon.setTexture(&abductedCowTexture);
 	//cowIcon.setPosition(desktop.width - 500.f, desktop.height - 250.f);	
@@ -173,6 +176,8 @@ void Game::Initialize()
 	// se coloca al centro en el player para que este en el centro del view (el view se coloca en el centro de la pantalla tambien mas arriba)
 	// hecho para lograr que el view se mueva junto con el jugador
 	player.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
+	player.setScale(0.8 * scaleX, 0.8 * scaleY);
+	player.beam.setScale(3.f, 2.f * scaleX * scaleY);
 }
 
 void Game::Run()
@@ -279,6 +284,7 @@ void Game::Update()
 				short farmerType = FARMER_TYPES::NORMAL;
 
 				Farmer farmer(farmerType, wavesPassed);
+
 				farmers.push_back(farmer);
 			}
 
@@ -468,6 +474,7 @@ void Game::HandleSoldierWave()
 			short farmerType = FARMER_TYPES::SOLDIER;
 
 			Farmer soldier(farmerType, wavesPassed);
+
 			soldiers.push_back(soldier);
 		}
 	}
@@ -520,6 +527,7 @@ void Game::RespawnCows()
 		else
 		{
 			Cow cow;
+
 			cows.push_back(cow);
 
 			respawnedCows++;
@@ -552,6 +560,7 @@ void Game::RespawnFarmers()
 			short farmerType = FARMER_TYPES::NORMAL;
 
 			Farmer farmer(FARMER_TYPES::NORMAL, wavesPassed);
+
 			farmers.push_back(farmer);
 
 			farmerRespawnTimer.restart();

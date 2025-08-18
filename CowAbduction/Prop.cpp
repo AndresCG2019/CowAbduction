@@ -1,8 +1,9 @@
 #include "Prop.h"
+#include "Globals.h"
 
 Prop::Prop(Vector2f scale, Texture& texture)
 {
-	this->setScale(1.8f,1.8f);
+	this->setScale(scale.x * scaleX, scale.y * scaleY);
 	this->setTexture(texture);
 }
 

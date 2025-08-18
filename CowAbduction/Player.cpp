@@ -1,10 +1,11 @@
 #include"SFML\Graphics.hpp"
 #include"Player.h"
 #include"Utils.h"
+#include"Globals.h"
 
 Player::Player()
 {
-	this->setScale(0.8f, .8f);
+	this->setScale(0.8f, 0.8f);
 	this->projectileTexture.loadFromFile("Textures/bullet_player.png");
 
 	this->playerTexture.loadFromFile("Textures/player.png");
@@ -132,7 +133,7 @@ void Player::HandleAttack(float dt)
 	if (Mouse::isButtonPressed(Mouse::Left) && this->shootTimer.getElapsedTime().asSeconds() > this->shootCoolDownSeconds)
 	{
 		Projectile projectile;
-		projectile.setScale(1,1);
+		projectile.setScale(1.f * scaleX,1.f * scaleY);
 		projectile.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
 		projectile.direction = sf::Vector2f(0.f, 1.f);
 		projectile.setTexture(projectileTexture);

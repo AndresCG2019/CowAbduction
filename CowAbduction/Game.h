@@ -17,8 +17,6 @@ private:
     float dt = 0.f;
 
     // Ventana
-    float WindowWidth{ 800.0f };
-    float WindowHeight{ 450.0f };
     VideoMode desktop = sf::VideoMode::getDesktopMode();
     String windowName{ "COW ABDUCTION" };
     RenderWindow window;

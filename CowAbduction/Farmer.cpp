@@ -1,6 +1,7 @@
 #include "Farmer.h"
 #include "Projectile.h"
 #include"utils.h"
+#include"globals.h"
 
 // Inicialización de la textura estática (necesario por ser estaticas)
 Texture Farmer::farmerTexture;
@@ -40,8 +41,6 @@ void Farmer::LoadBufferOnce()
 
 Farmer::Farmer(short type, int wavesPassed)
 {
-	this->setScale(2.f, 2.f);
-
 	LoadTexturesOnce();
 	LoadBufferOnce();
 
@@ -81,6 +80,7 @@ Farmer::Farmer(short type, int wavesPassed)
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 
+	this->setScale(2.f * scaleX, 2.f * scaleY);
 	this->setPosition(posX, posY);
 	this->SetInitialPosition(posX, posY);
 

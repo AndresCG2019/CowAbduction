@@ -1,5 +1,6 @@
 #include "Cow.h"
 #include"Utils.h";
+#include"Globals.h"
 
 // Inicialización de la textura estática (necesario por ser estaticas)
 Texture Cow::cowTexture;
@@ -40,7 +41,7 @@ Cow::Cow()
 	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
 
-	this->setScale(2.f, 2.f);
+	this->setScale(2.f * scaleX, 2.f * scaleY);
 	this->setPosition(posX, posY);
 	this->SetInitialPosition(posX, posY);
 

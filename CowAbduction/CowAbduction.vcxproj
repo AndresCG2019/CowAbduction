@@ -156,6 +156,7 @@
     <ClInclude Include="Creature.h" />
     <ClInclude Include="Farmer.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="Globals.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="Prop.h" />

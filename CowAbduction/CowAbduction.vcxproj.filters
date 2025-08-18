@@ -77,5 +77,8 @@
     <ClInclude Include="Game.h">
       <Filter>Archivos de origen</Filter>
     </ClInclude>
+    <ClInclude Include="Globals.h">
+      <Filter>Archivos de origen\Utils</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
