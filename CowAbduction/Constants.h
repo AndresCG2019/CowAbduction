@@ -10,6 +10,6 @@ const int SOLDIERS_WAVE = 8;
 const int COWS_PER_WAVE = 20;
 
 const float GRID_SIZE_F = 100.f;
-const int MAP_SIZE = 30;
+const float MAP_SIZE = 30.f;
 
 

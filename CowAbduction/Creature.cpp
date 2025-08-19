@@ -1,4 +1,5 @@
 #include"Creature.h"
+#include"Globals.h"
 
 void Creature::SetInitialPosition(float x, float y)
 {
@@ -14,16 +15,16 @@ void Creature::Roam(float dt)
 
 	if (this->movingRight)
 	{
-		this->move(0.5f * dt * 60.f, 0.f);
+		this->move(0.5f * dt * 60.f * scaleX, 0.f);
 
-		if (this->getPosition().x >= this->initPosX + 100.f)
+		if (this->getPosition().x >= this->initPosX + (100.f * scaleX))
 			this->movingRight = false;
 	}
 	else
 	{
-		this->move(-0.5f * dt * 60.f, 0.f);
+		this->move(-0.5f * dt * 60.f * scaleX, 0.f);
 
-		if (this->getPosition().x <= this->initPosX - 100.f)
+		if (this->getPosition().x <= this->initPosX - (100.f * scaleY))
 			this->movingRight = true;
 
 	}

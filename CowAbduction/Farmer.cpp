@@ -77,8 +77,8 @@ Farmer::Farmer(short type, int wavesPassed)
 		break;
 	}
 
-	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
-	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
+	float posX = getRandomInt(0, (GRID_SIZE_F * MAP_SIZE * scaleX) - (GRID_SIZE_F * 2 * scaleX));
+	float posY = getRandomInt(0, (GRID_SIZE_F * MAP_SIZE * scaleY) - (GRID_SIZE_F * 2 * scaleY));
 
 	this->setScale(2.f * scaleX, 2.f * scaleY);
 	this->setPosition(posX, posY);
@@ -150,13 +150,13 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles,
 			if (playerCenter.y <= farmerCenter.y)
 			{
 				//arriba
-				projectile.direction = sf::Vector2f(0.f, -1.f);
+				projectile.direction = sf::Vector2f(0.f, -1.f * scaleY);
 				projectile.rotate(180);
 			}
 			else if (playerCenter.y >= farmerCenter.y) 
 			{
 				//abajo
-				projectile.direction = sf::Vector2f(0.f, 1.f);
+				projectile.direction = sf::Vector2f(0.f, 1.f * scaleY);
 			}
 		}
 		else if (this->type != FARMER_TYPES::NORMAL && this->fourDirectionShooting)
@@ -165,13 +165,13 @@ void Farmer::Shoot(Vector2f& playerCenter, std::vector<Projectile>& projectiles,
 			if (playerCenter.x >= farmerCenter.x) 
 			{
 				//derecha
-				projectile.direction = sf::Vector2f(1.f, 0.f);
+				projectile.direction = sf::Vector2f(1.f * scaleX, 0.f);
 				projectile.rotate(-90);
 			}
 			else if (playerCenter.x <= farmerCenter.x) 
 			{
 				//izquierda
-				projectile.direction = sf::Vector2f(-1.f, 0.f);
+				projectile.direction = sf::Vector2f(-1.f * scaleX, 0.f);
 				projectile.rotate(90);
 			}
 		}

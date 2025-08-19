@@ -38,8 +38,9 @@ void Cow::LoadBufferOnce()
 
 Cow::Cow()
 {
-	float posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
-	float posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
+
+	float posX = getRandomInt(0, (GRID_SIZE_F * MAP_SIZE * scaleX) - (GRID_SIZE_F * 2 * scaleX));
+	float posY = getRandomInt(0, (GRID_SIZE_F * MAP_SIZE * scaleY) - (GRID_SIZE_F * 2 * scaleY));
 
 	this->setScale(2.f * scaleX, 2.f * scaleY);
 	this->setPosition(posX, posY);

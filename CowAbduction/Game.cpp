@@ -38,6 +38,10 @@ void Game::Initialize()
 	window.create(desktop, "Cow Abduction", Style::Default);
 	window.setFramerateLimit(120);
 
+	view;
+	view.setSize(desktop.width, desktop.height);
+	view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
+
 	scaleX = window.getSize().x / BASE_SCREEN_WIDTH;
 	scaleY = window.getSize().y / BASE_SCREEN_HEIGHT;
 
@@ -68,24 +72,24 @@ void Game::Initialize()
 	mainTheme.play();
 
 	abductionProgressText.setFont(font);
-	abductionProgressText.setCharacterSize(30);
+	abductionProgressText.setCharacterSize(30 * ((scaleX + scaleY) / 2.f));
 	abductionProgressText.setFillColor(Color::White);
 
 	abductedCowsText.setFont(font);
-	abductedCowsText.setCharacterSize(30);
+	abductedCowsText.setCharacterSize(30 * ((scaleX + scaleY) / 2.f));
 	abductedCowsText.setFillColor(Color::White);
 	abductedCowsText.setString("0");
-	abductedCowsText.setPosition((desktop.width / 2) + (desktop.width / 3.5)
-		, desktop.height - 300);
+	abductedCowsText.setPosition(((BASE_SCREEN_WIDTH / 2.f + BASE_SCREEN_WIDTH / 3.5f) * scaleX)
+		, (BASE_SCREEN_HEIGHT - 300.f) * scaleY);
 
 	waveStartText.setFont(font);
-	waveStartText.setCharacterSize(30);
+	waveStartText.setCharacterSize(30 * ((scaleX + scaleY) / 2.f));
 	waveStartText.setFillColor(Color::White);
 	waveStartText.setString("¡Elimina a los soldados para poder seguir abduciendo vacas!");
 	waveStartText.setPosition(80.f, window.getSize().y / 2);
 
 	gameOverText.setFont(font);
-	gameOverText.setCharacterSize(50);
+	gameOverText.setCharacterSize(50 * ((scaleX + scaleY) / 2.f));
 	gameOverText.setFillColor(Color::White);
 	gameOverText.setString("GAME OVER... Presiona Espacio para volver a intentar");
 	gameOverText.setPosition(100.f, window.getSize().y / 2);
@@ -126,10 +130,6 @@ void Game::Initialize()
 		spawnProp(rockTexture, props, Vector2f(80.f, 80.f));
 	}*/
 
-	view;
-	view.setSize(desktop.width, desktop.height);
-	view.setCenter(window.getSize().x / 2.f, window.getSize().y / 2.f);
-
 	tileMap.resize(MAP_SIZE, std::vector<RectangleShape>());
 
 	// en este ciclo se llena el dato (mas no se dibujan) de los tiles que llenaran la pantalla
@@ -149,27 +149,28 @@ void Game::Initialize()
 
 	cowIcon.setTexture(&abductedCowTexture);
 	//cowIcon.setPosition(desktop.width - 500.f, desktop.height - 250.f);	
-	cowIcon.setSize(Vector2f(80.f, 80.f));
+	cowIcon.setSize(Vector2f(80.f * scaleX, 80.f * scaleY));
 	cowIcon.setPosition(abductedCowsText.getPosition().x,
 		abductedCowsText.getPosition().y + cowIcon.getSize().y / 2);
 
 	hpBar.setFillColor(Color(255, 0, 0));
-	hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
+	hpBar.setSize(Vector2f((float)player.hp * 20.f * scaleX, 20.f * scaleY));
 	hpBar.setPosition(200.f, 10.f);
 	hpBar.setOutlineThickness(-3);
 
 	hpBarBackground.setFillColor(Color(215, 212, 213));
-	hpBarBackground.setSize(Vector2f((float)player.hp * 20.f, 20.f));
+	hpBarBackground.setSize(Vector2f((float)player.hp * 20.f * scaleX, 20.f * scaleY));
 	hpBarBackground.setPosition(200.f, 10.f);
 
 	atackBar.setFillColor(Color::Blue);
-	atackBar.setSize(Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 20.f, 20.f));
-	atackBar.setPosition((desktop.width / 2) + (desktop.width / 2.8)
-		, desktop.height - 300);
+	atackBar.setSize(Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 20.f * scaleX, 20.f * scaleY));
+	//ANALIZA ESTO YA FUNCIONA PERO QUIERO SABER COMO FUNCIONA!!!!!!!!!!
+	atackBar.setPosition((BASE_SCREEN_WIDTH / 2.f + BASE_SCREEN_WIDTH / 2.8f) * scaleX
+		, (BASE_SCREEN_HEIGHT - 300.f) * scaleY);
 
 	atackIcon.setFillColor(Color(123, 119, 121, 150));
 	atackIcon.setTexture(&player.projectileTexture);
-	atackIcon.setSize(Vector2f(80.f, 80.f));
+	atackIcon.setSize(Vector2f(80.f * scaleX, 80.f * scaleY));
 	atackIcon.setPosition(atackBar.getPosition().x + (atackIcon.getSize().x / 2),
 		atackBar.getPosition().y + (atackIcon.getSize().y / 2));
 
@@ -177,7 +178,8 @@ void Game::Initialize()
 	// hecho para lograr que el view se mueva junto con el jugador
 	player.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f);
 	player.setScale(0.8 * scaleX, 0.8 * scaleY);
-	player.beam.setScale(3.f, 2.f * scaleX * scaleY);
+
+	player.beam.setScale(3.f * scaleX, 2.f * scaleY);
 }
 
 void Game::Run()
@@ -213,8 +215,8 @@ void Game::Update()
 
 		player.HandleAttack(dt);
 
-		atackBar.setSize(player.shootTimer.getElapsedTime().asSeconds() < 1 ? Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 200.f, 20.f)
-			: Vector2f(200.f, 20.f));
+		atackBar.setSize(player.shootTimer.getElapsedTime().asSeconds() < 1 ? Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 200.f * scaleX, 20.f * scaleY)
+			: Vector2f(200.f * scaleX, 20.f * scaleY));
 
 		if (player.shootTimer.getElapsedTime().asSeconds() < 1)
 		{
@@ -228,7 +230,7 @@ void Game::Update()
 		handleEnemyProjectiles(dt, projectiles, player);
 		player.HandleProjectiles(dt, farmers, soldiers, enemyDamageSound);
 
-		hpBar.setSize(Vector2f((float)player.hp * 20.f, 20.f));
+		hpBar.setSize(Vector2f((float)player.hp * 20.f * scaleX, 20.f * scaleY));
 
 		for (int i = 0; i < cows.size(); i++)
 			cows[i].Roam(dt);
@@ -306,10 +308,15 @@ void Game::Draw()
 	window.setView(view);
 
 	// se define cierto rango de tiles para no mostrarlos todos
-	fromX = view.getCenter().x / GRID_SIZE_F - 15;
-	toX = view.getCenter().x / GRID_SIZE_F + 16;
-	fromY = view.getCenter().y / GRID_SIZE_F - 15;
-	toY = view.getCenter().y / GRID_SIZE_F + 16;
+
+	float scaledGridSizeX = GRID_SIZE_F * scaleX;
+	float scaledGridSizeY = GRID_SIZE_F * scaleY;
+
+	fromX = static_cast<int>(view.getCenter().x / scaledGridSizeX) - 15;
+	toX = static_cast<int>(view.getCenter().x / scaledGridSizeX) + 16;
+	fromY = static_cast<int>(view.getCenter().y / scaledGridSizeY) - 15;
+	toY = static_cast<int>(view.getCenter().y / scaledGridSizeY) + 16;
+
 
 	// se evita que las variables salgan del rango del mapsize
 	if (fromX < 0)
@@ -370,7 +377,7 @@ void Game::Draw()
 			Text hpText;
 
 			hpText.setFont(font);
-			hpText.setCharacterSize(15);
+			hpText.setCharacterSize(15 * ((scaleX + scaleY) / 2.f));
 			hpText.setFillColor(Color::White);
 
 			hpText.setString("HP:" + std::to_string(farmers[i].hp) + "/" + std::to_string(farmers[i].maxHp));
@@ -389,7 +396,7 @@ void Game::Draw()
 			Text hpText;
 
 			hpText.setFont(font);
-			hpText.setCharacterSize(15);
+			hpText.setCharacterSize(15 * ((scaleX + scaleY) / 2.f));
 			hpText.setFillColor(Color::White);
 
 			int hp = static_cast<int>(std::floor(soldiers[i].hp));

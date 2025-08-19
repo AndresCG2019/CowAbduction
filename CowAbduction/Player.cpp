@@ -33,39 +33,42 @@ Player::Player()
 
 void Player::HandleMovement(View& view, const float& dt)
 {
+
+	float scaledSpeed = VIEW_SPEED * ((scaleX + scaleY) / 2.f);
+
 	if (Keyboard::isKeyPressed(Keyboard::A))
 	{
-		this->move(-VIEW_SPEED * dt, 0.f);
+		this->move(-scaledSpeed * dt, 0.f);
 	}
 	else if (Keyboard::isKeyPressed(Keyboard::D))
 	{
-		this->move(VIEW_SPEED * dt, 0.f);
+		this->move(scaledSpeed * dt, 0.f);
 	}
 	if (Keyboard::isKeyPressed(Keyboard::W))
 	{
-		this->move(0.f, -VIEW_SPEED * dt);
+		this->move(0.f, -scaledSpeed * dt);
 	}
 	else if (Keyboard::isKeyPressed(Keyboard::S))
 	{
-		this->move(0.f, VIEW_SPEED * dt);
+		this->move(0.f, scaledSpeed * dt);
 	}
 
 	// Mover view (camara) cuando el jugador se acerca a los bordes
 	if (this->getPosition().x > view.getCenter().x)
 	{
-		view.move(VIEW_SPEED * dt, 0.f);
+		view.move(scaledSpeed * dt, 0.f);
 	}
 	else if (this->getPosition().x < view.getCenter().x)
 	{
-		view.move(-VIEW_SPEED * dt, 0.f);
+		view.move(-scaledSpeed * dt, 0.f);
 	}
 	if (this->getPosition().y > view.getCenter().y)
 	{
-		view.move(0.f, VIEW_SPEED * dt);
+		view.move(0.f, scaledSpeed * dt);
 	}
 	else if (this->getPosition().y < view.getCenter().y)
 	{
-		view.move(0.f, -VIEW_SPEED * dt);
+		view.move(0.f, -scaledSpeed * dt);
 	}
 }
 
@@ -74,7 +77,7 @@ int Player::HandleAbduction(std::vector<Cow>& cows, float dt)
 	if (Keyboard::isKeyPressed(Keyboard::Space))
 	{
 		this->abducting = true;
-		this->beam.setPosition(this->getPosition().x + 8.f, this->getPosition().y + 100.f);
+		this->beam.setPosition(this->getPosition().x + 8.f * scaleX, this->getPosition().y + 100.f * scaleY);
 
 		if (this->abductionSound.getStatus() != Sound::Playing) {
 			this->abductionSound.play();

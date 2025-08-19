@@ -1,5 +1,6 @@
 #include "Utils.h"
 #include "Constants.h"
+#include"Globals.h"
 
 int getRandomInt(int rngMin, int rngMax)
 {
@@ -24,8 +25,8 @@ void spawnProp(Texture& propTexture, std::vector<Prop>& props, Vector2f scale)
 	// se le otorgara una nueva posicion hasta que no colisione con ningun otro prop
 	do
 	{
-		posX = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
-		posY = (float)getRandomInt(0, (GRID_SIZE_F * MAP_SIZE) - (GRID_SIZE_F * 2));
+		float posX = getRandomInt(0, (GRID_SIZE_F * MAP_SIZE * scaleX) - (GRID_SIZE_F * 2 * scaleX));
+		float posY = getRandomInt(0, (GRID_SIZE_F * MAP_SIZE * scaleY) - (GRID_SIZE_F * 2 * scaleY));
 
 		prop.setPosition(posX, posY);
 		prop.SetInitialPosition(posX, posY);
@@ -59,10 +60,12 @@ void handleEnemyProjectiles(const float& dt, std::vector<Projectile>& projectile
 		projectiles[i].move(projectiles[i].direction * dt * 800.f);
 
 		// los proyectiles se borran cuando salen de la pantalla
-		if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (GRID_SIZE_F * MAP_SIZE) - GRID_SIZE_F)
+		if (projectiles[i].getPosition().y <= 0 || projectiles[i].getPosition().y >= (GRID_SIZE_F * MAP_SIZE * scaleY) - GRID_SIZE_F * scaleY
+			|| projectiles[i].getPosition().x <= 0 || projectiles[i].getPosition().x >= (GRID_SIZE_F * MAP_SIZE * scaleX) - GRID_SIZE_F * scaleX)
 		{
 			projectiles.erase(projectiles.begin() + i);
 		}
+		
 	}
 
 	// Colision de proyectiles del enemigo con el jugador

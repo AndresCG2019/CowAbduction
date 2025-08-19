@@ -3,8 +3,8 @@
 
 Prop::Prop(Vector2f scale, Texture& texture)
 {
-	this->setScale(scale.x * scaleX, scale.y * scaleY);
 	this->setTexture(texture);
+	this->setScale(scale.x * scaleX, scale.y * scaleY);
 }
 
 void Prop::SetInitialPosition(float x, float y)
