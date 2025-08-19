@@ -137,8 +137,8 @@ void Player::HandleAttack(float dt)
 	{
 		Projectile projectile;
 		projectile.setScale(1.f * scaleX,1.f * scaleY);
-		projectile.setPosition(this->getPosition().x, this->getPosition().y + 100.f);
-		projectile.direction = sf::Vector2f(0.f, 1.f);
+		projectile.setPosition(this->getPosition().x, this->getPosition().y + 100.f * scaleY);
+		projectile.direction = sf::Vector2f(0.f, 1.f * scaleY);
 		projectile.setTexture(projectileTexture);
 
 		this->projectiles.push_back(projectile);

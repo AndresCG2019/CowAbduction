@@ -48,6 +48,7 @@ private:
     Text abductedCowsText;
     Text waveStartText;
     Text gameOverText;
+    Text hpText;
 
     // UI
     RectangleShape cowIcon;

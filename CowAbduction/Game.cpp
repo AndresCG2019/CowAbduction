@@ -153,14 +153,20 @@ void Game::Initialize()
 	cowIcon.setPosition(abductedCowsText.getPosition().x,
 		abductedCowsText.getPosition().y + cowIcon.getSize().y / 2);
 
+	hpText.setFont(font);
+	hpText.setCharacterSize(25 * ((scaleX + scaleY) / 2.f));
+	hpText.setFillColor(Color::White);
+	hpText.setString("HP");
+	hpText.setPosition(10.f * scaleX, 5.f * scaleY);
+
 	hpBar.setFillColor(Color(255, 0, 0));
-	hpBar.setSize(Vector2f((float)player.hp * 20.f * scaleX, 20.f * scaleY));
-	hpBar.setPosition(200.f, 10.f);
+	hpBar.setSize(Vector2f((float)player.hp * 50.f * scaleX, 20.f * scaleY));
+	hpBar.setPosition(hpText.getPosition().x, hpText.getPosition().y + (40 * ((scaleX + scaleX) / 2)));
 	hpBar.setOutlineThickness(-3);
 
 	hpBarBackground.setFillColor(Color(215, 212, 213));
-	hpBarBackground.setSize(Vector2f((float)player.hp * 20.f * scaleX, 20.f * scaleY));
-	hpBarBackground.setPosition(200.f, 10.f);
+	hpBarBackground.setSize(Vector2f((float)player.hp * 50.f * scaleX, 20.f * scaleY));
+	hpBarBackground.setPosition(hpBar.getPosition().x, hpBar.getPosition().y);
 
 	atackBar.setFillColor(Color::Blue);
 	atackBar.setSize(Vector2f((float)player.shootTimer.getElapsedTime().asSeconds() * 20.f * scaleX, 20.f * scaleY));
@@ -230,7 +236,7 @@ void Game::Update()
 		handleEnemyProjectiles(dt, projectiles, player);
 		player.HandleProjectiles(dt, farmers, soldiers, enemyDamageSound);
 
-		hpBar.setSize(Vector2f((float)player.hp * 20.f * scaleX, 20.f * scaleY));
+		hpBar.setSize(Vector2f((float)player.hp * 50.f * scaleX, 20.f * scaleY));
 
 		for (int i = 0; i < cows.size(); i++)
 			cows[i].Roam(dt);
@@ -431,6 +437,7 @@ void Game::Draw()
 
 	window.setView(window.getDefaultView());
 
+	window.draw(hpText);
 	window.draw(hpBarBackground);
 	window.draw(hpBar);
 	window.draw(atackBar);
